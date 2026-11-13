@@ -144,6 +144,11 @@ class GetMediawikiSettings extends Maintenance {
 	}
 
 	public function getDbType() {
+		// These options read smw_meta. The others must keep working before MySQL is up.
+		if ( $this->hasOption( 'SMWUpgradeKey' ) || $this->hasOption( 'SWMIncompleteSetupTasks' ) ) {
+			return parent::getDbType();
+		}
+
 		return Maintenance::DB_NONE;
 	}
 
