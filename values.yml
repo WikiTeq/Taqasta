@@ -567,7 +567,9 @@ skins:
 # Composer packages (extensions) to install
 packages:
   - name: mediawiki/semantic-media-wiki
-    version: 7.3.1
+    # 7.4.0 fixes page views failing with a TypeError on MediaWiki 1.47,
+    # which removed $wgCachePrefix (SMW #7163); 7.4.1 is its patch release
+    version: 7.4.1
   - name: mediawiki/chameleon-skin
     version: 5.0.3
   - name: mediawiki/bootstrap-components
