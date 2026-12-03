@@ -31,9 +31,6 @@ $wgVisualEditorShowBetaWelcome = false;
 // Allow testing uploads without needing to log in
 $wgGroupPermissions['*']['upload'] = true;
 
-// Needed so that the 'interwiki' right gets documented by the extension
-wfLoadExtension( 'Interwiki' );
-
 // MWDebugTest::testMessagesFromErrorChannel() depends on E_USER_DEPRECATED
 // not being filtered out
 error_reporting( E_ALL );

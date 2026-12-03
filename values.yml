@@ -269,6 +269,12 @@ extensions:
   - RegularTooltips:
       Wikidata ID: Q124312629
       commit: 00ed0aadd863573eef13495c38d242f502946db0
+  - RemoteWiki:
+      repository: https://github.com/WikiTeq/mediawiki-extension-RemoteWiki.git
+      branch: master
+      commit: da859c2c5081d96a6492f178686251136d35ec23
+      additional steps:
+        - composer update
   - RevisionSlider:
       Wikidata ID: Q24036451
       commit: a0819ebedf359e53e152224c9290ebb6853fc3bc
@@ -456,13 +462,6 @@ extensions:
       commit: 9a39063a848130030c35944dea047386315051ae
       additional steps:
         - composer update
-  - JWTAuth:
-      repository: https://github.com/jeffw16/JWTAuth.git
-      branch: main
-      # Upgrade carefully, we had a problem with version 2.0, see MITE-50
-      commit: c7c0730160a84d6b60e3e1b6b108d790972f0f15
-      additional steps:
-        - composer update
   - WikiCategoryTagCloud:
       repository: https://github.com/wikimedia/mediawiki-extensions-WikiCategoryTagCloud.git
       branch: REL1_47
@@ -574,8 +573,12 @@ packages:
     version: dev-rel-522#476693d7a0f0de11bb67b775486950bff5cd1415
   - name: mediawiki/mermaid
     version: 3.1.0
-  - name: mediawiki/remote-wiki
-    version: dev-master#da859c2c5081d96a6492f178686251136d35ec23
+  # RemoteWiki is installed as a git extension (see extensions list); its
+  # only runtime dependency is pinned here. Upstream 3.1.0 supports
+  # psr/log ^3 (MediaWiki 1.47); the WikiTeq fork's dev-timeout branch
+  # still requires psr/log ~1.0.
+  - name: addwiki/mediawiki-api-base
+    version: 3.1.0
   - name: mediawiki/semantic-compound-queries
     version: 4.0.1
   - name: mediawiki/semantic-extra-special-properties
@@ -601,6 +604,10 @@ packages:
 repositories:
   - type: vcs
     url: https://github.com/WikiTeq/mediawiki-api-base.git
+    # Non-canonical: the fork's main branch aliases itself 3.1.x-dev while
+    # still requiring psr/log ~1.0; released versions must come from
+    # Packagist. The fork stays reachable for dev-timeout.
+    canonical: false
   - type: vcs
     url: https://github.com/WikiTeq/mediawiki-extension-RemoteWiki
   - type: vcs
@@ -612,8 +619,8 @@ patches:
   # WikiTeq AL-12
   - name: FlexDiagrams.0.4.fix.diff
     path: extensions/FlexDiagrams
-  # WIK-2806: JWTAuth upstream is unmaintained (last commit 2023) and pins
-  # firebase/php-jwt ^6.3, while MediaWiki 1.47 extensions require ^7.0.2.
-  # JWTAuth only uses Key and JWT::decode, which are unchanged in php-jwt v7.
-  - name: JWTAuth.firebase-php-jwt-7.diff
-    path: extensions/JWTAuth
+  # RemoteWiki's composer.json requires addwiki/mediawiki-api-base
+  # dev-timeout (the WikiTeq fork branch, psr/log ~1.0); MediaWiki 1.47
+  # requires psr/log ^3, which upstream api-base 3.1.0 supports.
+  - name: RemoteWiki.api-base-3.diff
+    path: extensions/RemoteWiki

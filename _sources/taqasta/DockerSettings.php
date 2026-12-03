@@ -109,9 +109,7 @@ const DOCKER_EXTENSIONS = [
 	'IframePage',
 	'ImageMap', # bundled
 	'InputBox', # bundled
-	'Interwiki', # bundled
 	'Jiki',
-	'JWTAuth',
 	'LDAPAuthentication2',
 	'LDAPAuthorization',
 	'LDAPProvider',

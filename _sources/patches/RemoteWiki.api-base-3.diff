@@ -1,0 +1,25 @@
+diff --git a/composer.json b/composer.json
+index e5cd27e..412faf3 100644
+--- a/composer.json
++++ b/composer.json
+@@ -3,7 +3,7 @@
+ 	"type": "mediawiki-extension",
+ 	"require": {
+ 		"ext-zip": "*",
+-		"addwiki/mediawiki-api-base": "dev-timeout"
++		"addwiki/mediawiki-api-base": "^3.1"
+ 	},
+ 	"require-dev": {
+ 		"mediawiki/minus-x": "1.1.0",
+@@ -20,11 +20,5 @@
+ 			"phpcbf"
+ 		]
+ 	},
+-	"repositories": [
+-		{
+-			"type": "vcs",
+-			"url": "https://github.com/WikiTeq/mediawiki-api-base.git"
+-		}
+-	],
+ 	"minimum-stability": "dev"
+ }
