@@ -81,6 +81,8 @@ extensions:
   - CommentStreams:
       Wikidata ID: Q25662100
       commit: 75f1d1ccd3acc0bb9c43070dc4d954573e6e7cf5
+      additional steps:
+        - composer update
   - CommonsMetadata:
       Wikidata ID: Q21676600
       commit: 68ec5c65ca43ec117f09eeefb65bca1a364b0385
