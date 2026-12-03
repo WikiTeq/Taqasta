@@ -18,8 +18,8 @@ extensions:
   - AdminLinks:
       Wikidata ID: Q21676187
       branch: master
-      # 0.6.3
-      commit: 60eda7201636218b80d83a637b70e5c753900e41
+      # 0.7.3
+      commit: 8807743a506ce4cdb5e94f67bff1d65ae23f3594
   - AdvancedSearch:
       Wikidata ID: Q21676196
       commit: d41111f0767367d3c27934bb8f416d98469ba523
@@ -34,8 +34,8 @@ extensions:
   - ApprovedRevs:
       Wikidata ID: Q21676333
       branch: master
-      # 2.4
-      commit: fad31826c0722700dfb7cc6c17c80d28b56a5a17
+      # 2.4.4
+      commit: 7aeb5c2d3f8ab720ea532b73e8c7d01e34b97d0a
   - Arrays:
       Wikidata ID: Q21676367
       commit: acacd509b3722a599fb53b56031fffae00add90a
@@ -43,7 +43,7 @@ extensions:
       Wikidata ID: Q21676069
       repository: https://github.com/edwardspec/mediawiki-aws-s3.git
       branch: master
-      commit: 97c210475f82ed5bc86ea3cbf2726162ccbedbfe
+      commit: 7bfe15debbb3c4247fd0b62a9cdbde94484ed7f2
       additional steps:
         - composer update
   - BetaFeatures:
@@ -95,7 +95,7 @@ extensions:
   - ContributionScores:
       Wikidata ID: Q21676708
       branch: master
-      commit: 7934f5da8f642ddd75f17cd1d4041401106e8012
+      commit: 6f95b63a0bedfcfeb349d87b9943d873232c9bd2
   - CookieWarning:
       Wikidata ID: Q26719043
       commit: 666242649d093fc1a88304c42b8f007f28999081
@@ -106,7 +106,7 @@ extensions:
   - DataTransfer:
       Wikidata ID: Q21677041
       branch: master
-      commit: 2693332aeb146681e54bb1131a3330235f14f742
+      commit: 3716d213c47ce71c1adc80833e20a23a434bc358
       additional steps:
         - composer update
   - DeleteBatch:
@@ -114,7 +114,8 @@ extensions:
       commit: 9050e6c3b8209ac7da3db045f553ec1296f4f1be
   - Description2:
       Wikidata ID: Q21677193
-      commit: 47ea4c992f2349fe06f65f965703b8d08a229d8e
+      branch: master
+      commit: 53132da96373447687179d36ae276c9debcca9cf
   - Disambiguator:
       Wikidata ID: Q21677221
       commit: acedf78ff461595a8c765987bddba1a294d43595
@@ -144,7 +145,7 @@ extensions:
       Wikidata ID: Q123153544
       repository: https://github.com/StarCitizenWiki/mediawiki-extensions-EmbedVideo.git
       branch: master
-      commit: 86bbf18eece780ecd178af5211f4605a8f13e4f8
+      commit: d0aa2a3245c1308362b2ce77df1f6bb3e2bf6579
   - EventLogging:
       Wikidata ID: Q21676443
       commit: 0f3dd3185230ae9509c3d3952217c730d99f4b19
@@ -154,12 +155,12 @@ extensions:
   - ExternalData:
       Wikidata ID: Q21676576
       branch: master
-      # v3.7
-      commit: 5be63b028177a2a4207d063c54a0b6272f79209a
+      # v3.7.1
+      commit: 76e024a9cba18173f5e706e855ecc4cec1459b39
   - FlexDiagrams:
       Wikidata ID: Q125545336
       branch: master
-      commit: 7e108c024e892b5dbecdada5dba7d62a93450d23
+      commit: df5c82fea7d2b20640dbfdb8b3c83bb8e9e20b2b
   - GlobalNotice:
       Wikidata ID: Q21677217
       commit: 58351aef92f02867e85c86dba845a40250670b29
@@ -169,10 +170,11 @@ extensions:
   - HeaderTabs:
       Wikidata ID: Q21676903
       branch: master
-      commit: 2fa424dd8adfb31a27613715ef523b918675ea42
+      commit: 58438a0ae08fd4cfb9f539ef7754564561f14453
   - HTMLTags:
       Wikidata ID: Q21676978
-      commit: 07f9f6eb1a34d02f09eeaa6d19c0e495003a5562
+      branch: master
+      commit: 560192f86ef8fa4dbee029bc12f51a347996e02c
   - LabeledSectionTransclusion:
       Wikidata ID: Q51882461
       commit: c02daf4d541fda9ef6e9518cbaad6c4d5a2be2a8
@@ -214,7 +216,8 @@ extensions:
       commit: c654dacff3ae177d8ffc3dfd8c4f5e1e1ca7cb2f
   - MagicNoCache:
       Wikidata ID: Q21677510
-      commit: 252722adc4e4269154b91c892128bef612c1d9ca
+      branch: master
+      commit: 5a152c76f35bf4bd930cabec84188fa7d053e954
   - MassMessage:
       Wikidata ID: Q27887618
       commit: 1367f6a7ec1508739687fd5402a3517fd4bae644
@@ -253,7 +256,8 @@ extensions:
         - composer update
   - PageExchange:
       Wikidata ID: Q123116960
-      commit: 460628133942c6f6e0829389b73dc74e44604680
+      branch: master
+      commit: ba2ed4e1df542bfabc137efbc6ba8b173a17df70
   - PageForms:
       Wikidata ID: Q21678466
       branch: master
@@ -284,7 +288,7 @@ extensions:
       Wikidata ID: Q59088472
       repository: https://github.com/miraheze/RottenLinks.git
       branch: main
-      commit: cb1d7376e7f900606b8f998e01280adf645d97c6
+      commit: d2e9c6798400e1424ab5054acb7e2580000842f3
   - SandboxLink:
       Wikidata ID: Q21678368
       commit: 2dbe734b95da9ffa80ce538a462b6317c7b94c4b
@@ -293,19 +297,19 @@ extensions:
       commit: 6dfad6729fbd77c1dbb8c9cbfa14e361d6c22b43
   - SemanticDependencyUpdater:
       Wikidata ID: Q25652137
-      repository: https://github.com/gesinn-it-pub/SemanticDependencyUpdater.git
+      repository: https://github.com/gesinn-it/SemanticDependencyUpdater.git
       branch: master
       # 5.1.0
-      commit: 40e2cf6af6ae72eed063a7691dd5076a16c4a396
+      commit: cb3736cae6003e4b804a8c93098a4d3ec3ba0fe1
   - SimpleChanges:
       Wikidata ID: Q21678599
-      # Patched version, see https://gerrit.wikimedia.org/r/c/mediawiki/extensions/SimpleChanges/+/1117618
-      gerrit_ref: refs/changes/18/1117618/1
+      # RR 1.47 pin; supersedes the gerrit 1117618 patchset pin used before
+      commit: 48d1f1e666386f8f2e5a1ef661dbad737cc67c66
   - SimpleMathJax:
       Wikidata ID: Q21678600
       repository: https://github.com/jmnote/SimpleMathJax.git
       branch: main
-      commit: fab35e6ac66e1f5abd3c91a57719f8180dd346ef
+      commit: 882db4ed78ffade46ef29d0ff93caf020a9cb671
   - SkinPerPage:
       Wikidata ID: Q21678617
       commit: 89cc4374636613d4bd0e23dbda703c2cd7e22c93
@@ -324,7 +328,7 @@ extensions:
       commit: eec21dba09d7e70443c8187a558f08fc30ae658d
   - TitleIcon:
       Wikidata ID: Q21678880
-      commit: 2d7794fecbb9e5ae461991806f73f78cd2b4558e
+      commit: a16773459586b4f1a679b330a2732c420bab67fb
   - UniversalLanguageSelector:
       Wikidata ID: Q21678941
       commit: bb7a3aa7fffa5d939357157b8799d9fe2bf5bbda
@@ -342,28 +346,28 @@ extensions:
       commit: a122ec6dfed344c2c82b2e74f2816bc3507962c4
   - UserPageViewTracker:
       Wikidata ID: Q21679006
-      branch: master
-      commit: f375afc09cf381d662c75d405aa373cf6cb658cd
+      commit: 2b39b7c2795c025515e2e8e4b90e8951bb95405d
   - Variables:
       Wikidata ID: Q21679056
       commit: 5af47b48793ddeb21af116c71edc3dd41b9d0584
   - VEForAll:
       Wikidata ID: Q51067113
       branch: master
-      commit: 33b5fa746af51e9c6c770950a197b1c17f5ee253
+      commit: e78bcde46752b598186dc0921454c205dd6aea54
   - VoteNY:
       Wikidata ID: Q21679097
       commit: 0ab208d6723799520ce5fb7986757704ea46d344
   - WatchAnalytics:
       Wikidata ID: Q21679202
       branch: master
-      commit: da4ab0f2455ef9ad2d1593143f638988f9aa1dec
+      commit: 2f96acb60abbe8fafcaf1703cb4186bd8f8690ca
   - WhoIsWatching:
       Wikidata ID: Q21679150
       commit: 6e67528f80b7e167f916c8f408a757be42c69181
   - Widgets:
       Wikidata ID: Q21679156
-      commit: 45574a295b975cdd10b838fcf95a579bffcad764
+      branch: master
+      commit: 742cf9091a8530653fb889dd323247e7b287063f
       additional steps:
         - composer update
   - WikiForum:
@@ -374,7 +378,8 @@ extensions:
       commit: 25302acbefe846debf762409dc175bfb8a0689af
   - WSOAuth:
       Wikidata ID: Q117027185
-      commit: 9493017f6c29338a9693233b9a6c2ef38c7af6d8
+      branch: master
+      commit: 2893023028d5c0d167465a9a0707534795002772
       additional steps:
         - composer update
   - AddMessages:
@@ -393,9 +398,9 @@ extensions:
   - GoogleDocTag:
       commit: 3e966526aa0e0a6619aea82706af52f510faa9e6
   - GTag:
-      repository: https://github.com/WikiTeq/mediawiki-extension-GTag.git
-      branch: wikiteq
-      commit: e57f41b04623fa5b55b44df0bbeb3c28b0391902
+      repository: https://github.com/SkizNet/mediawiki-GTag.git
+      branch: master
+      commit: dc4d5a9011031688b45acbdf363f38610bc7132a
   - HeadScript:
       commit: d4a665af8cef3df03ebc355b1ea8f3b02929ed32
   - IframePage:
@@ -409,7 +414,8 @@ extensions:
   - MobileDetect:
       commit: 20f0a04fd34dacf8a2389968b4fbdf25537b9ce8
   - PageSchemas:
-      commit: dbae5cdc06e8e2341324f360352b94832dc3f599
+      branch: master
+      commit: 9a3101a89f4d4d26f8a0002e76b0575dc6e90022
   - PDFEmbed:
       repository: https://github.com/WolfgangFahl/PDFEmbed.git
       branch: main
@@ -457,7 +463,7 @@ extensions:
       Wikidata ID: Q54646197
       repository: https://github.com/Liquipedia/VariablesLua.git
       branch: master
-      commit: 64a5776f055b33c38602e8a94f7237a6b8cb4c79
+      commit: a56a46b0f1c655bc0739aa198f900c26e97be631
   - WSSlots:
       repository: https://github.com/WikiTeq/WSSlots.git
       branch: REL1_43
@@ -484,7 +490,7 @@ extensions:
       Wikidata ID: Q135293666
       repository: https://github.com/mywikis/CrawlerProtection.git
       branch: main
-      commit: 890492d17b4beb68042c88dce8d010c1a14225e7
+      commit: c72eec320f87776a21deedf9147e8f9eae335fd0
   - GoogleGeocode:
       branch: REL1_47
       commit: 11e1f9fb1b1e506fef8faed948dc37f038aa7f7d
@@ -530,7 +536,7 @@ extensions:
       Wikidata ID: Q21677672
       repository: https://github.com/edwardspec/mediawiki-moderation.git
       branch: master
-      commit: 26c242887572d337c9db27711d154563639b9981
+      commit: 181170eb4bd874f7c471ad6cf06f189676429ea5
   - SpamRegex:
       Wikidata ID: Q21678654
       branch: REL1_47
