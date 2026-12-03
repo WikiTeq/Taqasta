@@ -571,12 +571,12 @@ packages:
     # which removed $wgCachePrefix (SMW #7163); 7.4.1 is its patch release
     version: 7.4.1
   - name: mediawiki/chameleon-skin
-    version: 5.0.3
+    version: 6.0.1
   - name: mediawiki/bootstrap-components
-    # 476693d on rel-522; avoid dev-master (Packagist alias requires bootstrap ^6, breaks chameleon 5.0.3)
-    version: dev-rel-522#476693d7a0f0de11bb67b775486950bff5cd1415
+    # RR 1.47 pin v6.1.1, pairs with chameleon 6.0.1 / Bootstrap 6
+    version: 6.1.1
   - name: mediawiki/mermaid
-    version: 3.1.0
+    version: 6.0.2
   # RemoteWiki is installed as a git extension (see extensions list); its
   # only runtime dependency is pinned here. Upstream 3.1.0 supports
   # psr/log ^3 (MediaWiki 1.47); the WikiTeq fork's dev-timeout branch
@@ -588,18 +588,18 @@ packages:
   - name: mediawiki/semantic-extra-special-properties
     version: 5.0.2
   - name: mediawiki/semantic-result-formats
-    version: 6.0.0
+    version: 6.0.1
   - name: mediawiki/semantic-scribunto
     version: 3.0.0
   - name: mediawiki/simple-batch-upload
-    version: 2.0.1
+    version: 4.0.0
   - name: mediawiki/sub-page-list
-    version: 3.0.1
+    version: 4.0.2
   - name: mediawiki/maps
-    version: 12.1.9
+    version: 15.0.1
   - name: mediawiki/semantic-watchlist
-    # 1.3.0 is before the SMW 7 hook rename
-    version: dev-master#d939256a76d825aaaa1fa0377dfaa398c6e4d4d0
+    # RR 1.47 pin v1.4.0 (post SMW 7 hook rename)
+    version: 1.4.0
   # Not an extension, loaded so that we can use shell.php in the containers
   - name: psy/psysh
     # Match core constraint, DEMO-137
