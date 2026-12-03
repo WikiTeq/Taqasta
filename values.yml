@@ -226,9 +226,6 @@ extensions:
       commit: 2a0c23c5c029429ee3fe9670d06699443f77dc11
       additional steps:
         - composer update
-  - MediaUploader:
-      Wikidata ID: Q123011801
-      commit: ffd3c3582bed7ef26385f405959f7444780842a7
   - MobileFrontend:
       Wikidata ID: Q21677641
       commit: b69f4fa435954c725a37239368ef0e558cbfd3b9

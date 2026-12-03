@@ -131,7 +131,6 @@ const DOCKER_EXTENSIONS = [
 	'MassMessageEmail',
 	'MassPasswordReset',
 	'Math',
-	'MediaUploader',
 	'Mermaid',
 	'MobileDetect',
 	'MobileFrontend',
