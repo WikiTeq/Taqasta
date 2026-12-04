@@ -96,6 +96,11 @@ function _fixCoreTests() {
 	//   that file failed or errored.
 	@unlink( "$phpunitDir/maintenance/BackupDumperPageTest.php" );
 
+	// * delete SqlBagOStuffIntegrationTest - it backs its test caches with
+	//   SQLite, and our image contains neither the sqlite3 nor the
+	//   pdo_sqlite PHP extensions
+	@unlink( "$phpunitDir/includes/ObjectCache/SqlBagOStuffIntegrationTest.php" );
+
 	// Settings might be read multiple times, so when changing test files make
 	// sure to add a guard to ensure that the change is only applied once
 
