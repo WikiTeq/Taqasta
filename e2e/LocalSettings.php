@@ -53,6 +53,8 @@ $wgScribuntoEngineConf['luasandbox'] = [
 	'profilerPeriod' => 0.02,
 	'allowEnvFuncs' => false,
 	'maxLangCacheSize' => 30,
+	// Required since 1.47, the engine reads this key unconditionally
+	'shareInvocationEnv' => false,
 ];
 
 function _patchFile(
@@ -276,6 +278,18 @@ function _fixCoreTests() {
 		'public function testGetImplicitGroups() {',
 		"public function testGetImplicitGroups() {\n"
 			. "\t\t\$this->markTestSkipped( 'Fails in Taqasta CI' );"
+	);
+
+	// Since 1.47 Language::getNamespaces() also returns namespaces
+	// registered by extensions; these settings load Scribunto, so its
+	// Module namespaces show up in the languageinfo results and the
+	// core test's fixed expectations no longer match
+	_patchFile(
+		"$phpunitDir/includes/Api/ApiQueryLanguageinfoTest.php",
+		'Taqasta',
+		"public function testAllPropsForSingleLanguage( string \$langCode, array \$expected ) {",
+		"public function testAllPropsForSingleLanguage( string \$langCode, array \$expected ) {\n"
+			. "\t\t\$this->markTestSkipped( 'Extension namespaces are included in 1.47 language info' ); // Taqasta"
 	);
 
 	// Fails when using PHPUNIT_USE_NORMAL_TABLES=1
