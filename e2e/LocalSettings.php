@@ -236,6 +236,28 @@ function _fixCoreTests() {
 			. "\t\t} catch ( DBQueryError ) { // Taqasta fix"
 	);
 
+	// * SpecialVersion::getVersion() appends the git HEAD hash, and these
+	//   tests assert it is there - but the image is built from a source
+	//   copy without a .git directory, so there is no hash to report
+	_patchFile(
+		"$phpunitDir/integration/includes/Specials/SpecialVersionTest.php",
+		'Taqasta',
+		"public function testGetVersion(): void {\n"
+			. "\t\t\$this->assertSame(\n"
+			. "\t\t\tMW_VERSION . ' (parentheses: ' . substr( GitInfo::repo()->getHeadSHA1(), 0, 7 ) . ')',\n"
+			. "\t\t\tSpecialVersion::getVersion( '', 'qqx' )\n"
+			. "\t\t);\n"
+			. "\t}\n"
+			. "\n"
+			. "\tpublic function testGetVersionForNoDB(): void {",
+		"public function testGetVersion(): void {\n"
+			. "\t\t\$this->markTestSkipped( 'The test image has no git checkout' ); // Taqasta\n"
+			. "\t}\n"
+			. "\n"
+			. "\tpublic function testGetVersionForNoDB(): void {\n"
+			. "\t\t\$this->markTestSkipped( 'The test image has no git checkout' ); // Taqasta"
+	);
+
 	// * VisualEditor is loaded in this test setup and registers the
 	//   'visibleLinks' parser option declaratively, so it shows up in
 	//   allCacheVaryingOptions() even with the register hook disabled
