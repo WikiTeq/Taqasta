@@ -14,6 +14,12 @@ $wgCacheDirectory = false;
 $wgSecretKey = 'jf843y8973098waujda9odu89seyf9s4fy98sof49gyh47e3w9yhf9os';
 $wgEnableUploads = true;
 
+// DockerSettings disables email unless MW_ENABLE_EMAIL is set, but many
+// core tests assume email is enabled, as it is in upstream test setups;
+// enable it here instead of patching each of those tests
+$wgEnableEmail = true;
+$wgEnableUserEmail = true;
+
 wfLoadSkin( 'Vector' );
 $wgDefaultSkin = 'vector';
 
