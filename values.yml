@@ -190,7 +190,7 @@ extensions:
   - Lingo:
       Wikidata ID: Q21677266
       branch: REL1_47
-      commit: cc2f88edbf1d25733b2d542679405e67107fa28c
+      commit: 43f94bb15b07bba11e490237478b386d35f9b4fb
   - LinkSuggest:
       Wikidata ID: Q21677268
       commit: 5a2a33e13695a9a249682be70723d6b39d233626
