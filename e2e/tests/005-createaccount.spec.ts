@@ -52,9 +52,11 @@ test('can grant user rights', async ({page}) => {
     // And now, the actual test
     await page.goto('/wiki/Special:UserRights/' + username );
 
-    // Admin
+    // Admin - on MediaWiki 1.47 the group checkbox is an OOUI widget: the
+    // id is on the widget span and the native input inside it is styled
+    // invisible, so check the input itself with force
     await expect(page.locator('#wpGroup-sysop')).toBeVisible();
-    await page.locator('#wpGroup-sysop').check();
+    await page.locator('#wpGroup-sysop input[type="checkbox"]').check({ force: true });
 
     // Reason
     await expect(page.locator('#wpReason')).toBeVisible();
