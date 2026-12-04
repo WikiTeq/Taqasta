@@ -285,7 +285,7 @@ function _fixCoreTests() {
 	// Module namespaces show up in the languageinfo results and the
 	// core test's fixed expectations no longer match
 	_patchFile(
-		"$phpunitDir/includes/Api/ApiQueryLanguageinfoTest.php",
+		"$phpunitDir/includes/Api/Query/ApiQueryLanguageinfoTest.php",
 		'Taqasta',
 		"public function testAllPropsForSingleLanguage( string \$langCode, array \$expected ) {",
 		"public function testAllPropsForSingleLanguage( string \$langCode, array \$expected ) {\n"
