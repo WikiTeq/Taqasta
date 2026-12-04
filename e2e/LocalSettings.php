@@ -111,18 +111,16 @@ function _fixCoreTests() {
 	);
 
 	// * Enable $wgEnableEmail for SpecialPasswordResetTest tests
+	// In 1.47 the test has its own setUp() that overrides config values,
+	// so add EnableEmail to that list instead of adding a new method
 	_patchFile(
 		"$phpunitDir/includes/Specials/SpecialPasswordResetTest.php",
 		'EnableEmail',
-		"use TempUserTestTrait;",
-		// Unlike SpecialMuteTest, there is no existing `use` for MainConfigNames,
-		// nor is there a setUp() method
-		"use TempUserTestTrait;\n"
-			. "\n"
-			. "\tprotected function setUp(): void {\n"
-			. "\t\tparent::setUp();\n"
-			. "\t\t\$this->overrideConfigValue( \\MediaWiki\\MainConfigNames::EnableEmail, true );\n"
-			. "\t}"
+		"MainConfigNames::AuthManagerAutoConfig => \$authConfig\n"
+			. "\t\t] );",
+		"MainConfigNames::AuthManagerAutoConfig => \$authConfig,\n"
+			. "\t\t\tMainConfigNames::EnableEmail => true\n"
+			. "\t\t] );"
 	);
 
 	// * UploadedFileStreamTest::testConstruct_notReadable fails because an
