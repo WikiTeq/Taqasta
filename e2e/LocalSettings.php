@@ -73,11 +73,11 @@ function _patchFile(
 function _fixCoreTests() {
 	$phpunitDir = dirname( __FILE__, 2 ) . "/tests/phpunit";
 	// PHPUnit test fixes:
-	// * delete tests/phpunit/unit/includes/user/TempUser/ScrambleMappingTest.php
+	// * delete tests/phpunit/unit/includes/User/TempUser/ScrambleMappingTest.php
 	//   because it is broken, 6e4836f61b9eedf3ccc28265a3faeea31857de41 was not
 	//   backported to 1.43. Our image contains neither the `gmp` nor the `bcmath`
 	//   PHP extensions, so the ScrambleMapping class cannot be tested
-	@unlink( "$phpunitDir/unit/includes/user/TempUser/ScrambleMappingTest.php" );
+	@unlink( "$phpunitDir/unit/includes/User/TempUser/ScrambleMappingTest.php" );
 
 	// * delete BackupDumperPageTest - we don't use XML dumps and there are a
 	//   lot of failures about revisions not existing - every single test in
@@ -91,7 +91,7 @@ function _fixCoreTests() {
 	//   should be done in TestSetup::applyInitialConfig() but
 	//   ef378b7a64dd9c5463acd6aea23358dd7f034efb was not backported to 1.43
 	_patchFile(
-		dirname( __FILE__, 2 ) . "/tests/common/TestSetup.php",
+		dirname( __FILE__, 2 ) . "/tests/Common/TestSetup.php",
 		'wgAutoCreateTempUser',
 		"global \$wgOpenTelemetryConfig;",
 		"global \$wgOpenTelemetryConfig;\n"
@@ -103,7 +103,7 @@ function _fixCoreTests() {
 	//   up the config that it needs instead of relying on the underlying wiki
 	//   configuration
 	_patchFile(
-		"$phpunitDir/includes/specials/SpecialMuteTest.php",
+		"$phpunitDir/includes/Specials/SpecialMuteTest.php",
 		'EnableUserEmail,',
 		"\$this->overrideConfigValue( MainConfigNames::EnableUserEmailMuteList, true );",
 		"\$this->overrideConfigValue( MainConfigNames::EnableUserEmailMuteList, true );\n"
@@ -112,7 +112,7 @@ function _fixCoreTests() {
 
 	// * Enable $wgEnableEmail for SpecialPasswordResetTest tests
 	_patchFile(
-		"$phpunitDir/includes/specials/SpecialPasswordResetTest.php",
+		"$phpunitDir/includes/Specials/SpecialPasswordResetTest.php",
 		'EnableEmail',
 		"use TempUserTestTrait;",
 		// Unlike SpecialMuteTest, there is no existing `use` for MainConfigNames,
@@ -158,7 +158,7 @@ function _fixCoreTests() {
 	// of doing some other stuff, we need to clear the hook now so that wikitext
 	// tests pass
 	_patchFile(
-		"$phpunitDir/includes/content/TextContentHandlerIntegrationTest.php",
+		"$phpunitDir/includes/Content/TextContentHandlerIntegrationTest.php",
 		'SkinEditSectionLinks',
 		"\$po = \$contentRenderer->getParserOutput",
 		"\$this->clearHook( 'SkinEditSectionLinks' );\n"
@@ -167,7 +167,7 @@ function _fixCoreTests() {
 
 	// Need to clear the hook here too
 	_patchFile(
-		"$phpunitDir/includes/parser/ParserOutputTest.php",
+		"$phpunitDir/includes/Parser/ParserOutputTest.php",
 		"SkinEditSectionLinks",
 		"\$this->overrideConfigValue( MainConfigNames::DefaultSkin, 'fallback' );",
 		"\$this->overrideConfigValue( MainConfigNames::DefaultSkin, 'fallback' );\n"
@@ -177,7 +177,7 @@ function _fixCoreTests() {
 	// * DefaultPreferencesFactoryTest assumes that email is enabled, and
 	//   EnableUserEmailMuteList is only checked when EnableUserEmail is true
 	_patchFile(
-		"$phpunitDir/includes/preferences/DefaultPreferencesFactoryTest.php",
+		"$phpunitDir/includes/Preferences/DefaultPreferencesFactoryTest.php",
 		'EnableEmail',
 		"MainConfigNames::UsePigLatinVariant => false,",
 		"MainConfigNames::UsePigLatinVariant => false,\n"
@@ -188,7 +188,7 @@ function _fixCoreTests() {
 	// Test assumes that anonymous users cannot upload files, but we changed
 	// that for the e2e tests
 	_patchFile(
-		"$phpunitDir/includes/api/ApiEditPageTest.php",
+		"$phpunitDir/includes/Api/ApiEditPageTest.php",
 		'setGroupPermissions',
 		'public function testCreateImageRedirectAnon() {',
 		"public function testCreateImageRedirectAnon() {\n"
@@ -198,7 +198,7 @@ function _fixCoreTests() {
 	// * DatabaseMySQL::selectSQLText() only uses max_statement_time on MariaDB
 	//   and we are testing with normal MySQL - why doesn't the test check that!
 	_patchFile(
-		"$phpunitDir/integration/includes/db/DatabaseMysqlTest.php",
+		"$phpunitDir/integration/includes/DB/DatabaseMysqlTest.php",
 		"MariaDB",
 		'public function testQueryTimeout() {',
 		"public function testQueryTimeout() {\n"
@@ -209,7 +209,7 @@ function _fixCoreTests() {
 	//   DatabaseMySQL::isConnectionError() and so this is just a generic
 	//   DBQueryError
 	_patchFile(
-		"$phpunitDir/integration/includes/db/DatabaseMysqlTest.php",
+		"$phpunitDir/integration/includes/DB/DatabaseMysqlTest.php",
 		"Taqasta",
 		// There are multiple mentions of DBQueryDisconnectedError so we need
 		// a bit more context
@@ -226,7 +226,7 @@ function _fixCoreTests() {
 	// Tiny files being scaled with gd - known to cause issues, see
 	// 944a726e475043fa8de46d95293036260f25e7c5 which is only 1.44+
 	_patchFile(
-		"$phpunitDir/includes/filerepo/Thumbnail404EntryPointTest.php",
+		"$phpunitDir/includes/FileRepo/Thumbnail404EntryPointTest.php",
 		'markTestSkipped',
 		'public function testStreamOldFile( array $latestThumbnailInfo ) {',
 		"public function testStreamOldFile( array \$latestThumbnailInfo ) {\n"
@@ -238,14 +238,14 @@ function _fixCoreTests() {
 	// entire test because it is used as `@depends` for other test cases,
 	// just disable the specific assertion
 	_patchFile(
-		"$phpunitDir/includes/filerepo/ThumbnailEntryPointTest.php",
+		"$phpunitDir/includes/FileRepo/ThumbnailEntryPointTest.php",
 		'Taqasta-Skip',
 		'$this->assertGreaterThan( 500, (int)$response->getHeader( \'Content-Length\' ) );',
 		'// $this->assertGreaterThan( 500, (int)$response->getHeader( \'Content-Length\' ) ); Taqasta-Skip'
 	);
 	// But we do need to skip the testStreamOldFile for the same reason
 	_patchFile(
-		"$phpunitDir/includes/filerepo/ThumbnailEntryPointTest.php",
+		"$phpunitDir/includes/FileRepo/ThumbnailEntryPointTest.php",
 		'markTestSkipped',
 		'public function testStreamOldFile( array $latestThumbnailInfo ) {',
 		"public function testStreamOldFile( array \$latestThumbnailInfo ) {\n"
@@ -254,14 +254,14 @@ function _fixCoreTests() {
 
 	// All assume that email is enabled
 	_patchFile(
-		"$phpunitDir/includes/specials/SpecialCreateAccountTest.php",
+		"$phpunitDir/includes/Specials/SpecialCreateAccountTest.php",
 		'EnableEmail',
 		'public function testShouldShowTemporaryPasswordAndCreationReasonFieldsForRegisteredUser(): void {',
 		"public function testShouldShowTemporaryPasswordAndCreationReasonFieldsForRegisteredUser(): void {\n"
 			. "\t\t\$this->overrideConfigValue( MainConfigNames::EnableEmail, true );"
 	);
 	_patchFile(
-		"$phpunitDir/includes/auth/AuthManagerTest.php",
+		"$phpunitDir/includes/Auth/AuthManagerTest.php",
 		'EnableEmail',
 		'MainConfigNames::AuthManagerAutoConfig => $authConfig',
 		"MainConfigNames::AuthManagerAutoConfig => \$authConfig,\n"
@@ -270,10 +270,10 @@ function _fixCoreTests() {
 	// Test passes if email is enabled globally outside of the test, but within
 	// the test nothing seems to work, probably because at that point something
 	// is already cached - just delete the test entirely
-	@unlink( "$phpunitDir/includes/specials/SpecialConfirmEmailTest.php" );
+	@unlink( "$phpunitDir/includes/Specials/SpecialConfirmEmailTest.php" );
 	// same issue, but here there are other tests to keep
 	_patchFile(
-		"$phpunitDir/includes/user/UserGroupManagerTest.php",
+		"$phpunitDir/includes/User/UserGroupManagerTest.php",
 		'markTestSkipped',
 		'public function testGetImplicitGroups() {',
 		"public function testGetImplicitGroups() {\n"
