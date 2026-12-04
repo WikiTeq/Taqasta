@@ -52,18 +52,21 @@ test('can grant user rights', async ({page}) => {
     // And now, the actual test
     await page.goto('/wiki/Special:UserRights/' + username );
 
-    // Admin
+    // Admin - on MediaWiki 1.47 the group checkbox is an OOUI widget: the
+    // id is on the widget span and the native input inside it is styled
+    // invisible, so check the input itself with force
     await expect(page.locator('#wpGroup-sysop')).toBeVisible();
-    await page.locator('#wpGroup-sysop').check();
+    await page.locator('#wpGroup-sysop input[type="checkbox"]').check({ force: true });
 
-    // Reason
+    // Reason - also an OOUI widget on 1.47, fill the input inside it
     await expect(page.locator('#wpReason')).toBeVisible();
-    await page.locator('#wpReason').fill( 'Grant adminship' );
+    await page.locator('#wpReason input').fill( 'Grant adminship' );
 
     // Submit the form
-    await expect(page.locator('input[name="saveusergroups"]')).toBeVisible();
-    await expect(page.locator('input[name="saveusergroups"]')).toBeEnabled();
-    await page.locator('input[name="saveusergroups"]').click();
+    const submit = page.locator('input[name="saveusergroups"], button[name="saveusergroups"]');
+    await expect(submit).toBeVisible();
+    await expect(submit).toBeEnabled();
+    await submit.click();
 });
 
 // from `PlaywrightTester-{time}` create and delete a page

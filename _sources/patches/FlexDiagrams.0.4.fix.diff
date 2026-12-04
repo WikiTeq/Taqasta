@@ -1,19 +1,18 @@
 diff --git a/includes/FD_DisplayDiagram.php b/includes/FD_DisplayDiagram.php
-index 9dd5b0c..6d5edbf 100644
+index 70b9658..70ffc7f 100644
 --- a/includes/FD_DisplayDiagram.php
 +++ b/includes/FD_DisplayDiagram.php
-@@ -35,14 +35,6 @@ class FDDisplayDiagram {
- 			return '<div class="error">' . "Page [[$diagramPage]] does not exist." . '</div>';
- 		}
+@@ -55,13 +55,6 @@ class FDDisplayDiagram {
  
--		if ( $diagramPage->getNamespace() == FD_NS_BPMN || $diagramPage->getNamespace() == FD_NS_GANTT
--		|| $diagramPage->getNamespace() == FD_NS_DRAWIO ) {
+ 		$diagramType = $diagramPage->getNamespace();
+ 
+-		if ( $diagramType == FD_NS_BPMN || $diagramType == FD_NS_GANTT ) {
 -			if ( self::$numInstances++ > 0 ) {
 -				return '<div class="error">Due to current limitations, #display_diagram can only ' .
 -					'be called once per page on any BPMN or Gantt diagram.</div>';
 -			}
 -		}
 -
- 		if ( $diagramPage->getNamespace() == FD_NS_BPMN ) {
- 			global $wgOut;
- 			$wgOut->addModules( 'ext.flexdiagrams.bpmn.viewer' );
+ 		switch ( $diagramType ) {
+ 			case FD_NS_BPMN:
+ 				$parserOutput->addModules( [ 'ext.flexdiagrams.bpmn.viewer' ] );
