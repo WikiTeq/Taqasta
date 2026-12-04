@@ -20,6 +20,10 @@ $wgEnableUploads = true;
 $wgEnableEmail = true;
 $wgEnableUserEmail = true;
 
+// Parsoid linting is off unless configured; core's DevelopmentSettings
+// enables it for tests, and the Parsoid REST lint handler tests need it
+$wgParsoidSettings['linting'] = true;
+
 wfLoadSkin( 'Vector' );
 $wgDefaultSkin = 'vector';
 
