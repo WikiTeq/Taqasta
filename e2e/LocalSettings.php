@@ -230,12 +230,22 @@ function _fixCoreTests() {
 		// a bit more context
 		"\$this->conn->query( 'KILL (SELECT connection_id())', __METHOD__ );\n"
 			. "\t\t\t\$this->fail( \"No DBQueryDisconnectedError caught\" );\n"
-			. "\t\t} catch ( DBQueryDisconnectedError \$e ) {\n"
-			. "\t\t\t\$this->assertInstanceOf( DBQueryDisconnectedError::class, \$e );",
+			. "\t\t} catch ( DBQueryDisconnectedError ) {",
 		"\$this->conn->query( 'KILL (SELECT connection_id())', __METHOD__ );\n"
 			. "\t\t\t\$this->fail( \"No DBQueryDisconnectedError caught\" );\n"
-			. "\t\t} catch ( DBQueryError \$e ) { // Taqasta fix\n"
-			. "\t\t\t\$this->assertInstanceOf( DBQueryError::class, \$e );"
+			. "\t\t} catch ( DBQueryError ) { // Taqasta fix"
+	);
+
+	// * VisualEditor is loaded in this test setup and registers the
+	//   'visibleLinks' parser option declaratively, so it shows up in
+	//   allCacheVaryingOptions() even with the register hook disabled
+	_patchFile(
+		"$phpunitDir/includes/Parser/ParserOptionsTest.php",
+		'Taqasta',
+		"'useParsoid', 'userlang', 'variant',\n"
+			. "\t\t], array_values( ParserOptions::allCacheVaryingOptions( true ) ) );",
+		"'useParsoid', 'userlang', 'variant', 'visibleLinks', // Taqasta\n"
+			. "\t\t], array_values( ParserOptions::allCacheVaryingOptions( true ) ) );"
 	);
 
 	// Tiny files being scaled with gd - known to cause issues, see
