@@ -189,8 +189,8 @@ extensions:
       commit: 2633157aac3f02391554b5f3549ad8b67ca8d2a7
   - Lingo:
       Wikidata ID: Q21677266
-      branch: master
-      commit: f87ea047c6665c4c8d7435d23a3b454d127447a0
+      branch: REL1_47
+      commit: cc2f88edbf1d25733b2d542679405e67107fa28c
   - LinkSuggest:
       Wikidata ID: Q21677268
       commit: 5a2a33e13695a9a249682be70723d6b39d233626
