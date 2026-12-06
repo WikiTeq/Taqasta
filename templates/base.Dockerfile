@@ -19,7 +19,6 @@ RUN set x; \
   apt-get install -y --no-install-recommends \
     wget \
     lsb-release \
-    software-properties-common \
     apt-transport-https \
     ca-certificates && \
   wget -q -O /etc/apt/trusted.gpg.d/php.gpg https://packages.sury.org/php/apt.gpg && \
