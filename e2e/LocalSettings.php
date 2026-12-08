@@ -20,6 +20,14 @@ $wgEnableUploads = true;
 $wgEnableEmail = true;
 $wgEnableUserEmail = true;
 
+// MediaWiki 1.45+ throttles temporary-account creation to 1 per 10 minutes
+// and 6 per day per IP by default. The PHPUnit database suite creates
+// several temporary users in quick succession, so the second creation is
+// throttled and PopulateUserIsTempTest::testDoDBUpdates fails (it expects
+// 2 pre-existing temporary users and finds 1). Wikimedia CI disables the
+// throttles for the suite; do the same here. Test settings only.
+$wgTempAccountCreationThrottle = [];
+
 // Parsoid linting is off unless configured; core's DevelopmentSettings
 // enables it for tests, and the Parsoid REST lint handler tests need it
 $wgParsoidSettings['linting'] = true;
