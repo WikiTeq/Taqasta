@@ -347,6 +347,25 @@ function _fixCoreTests() {
 			. "\t\t\$this->markTestSkipped( 'Extension namespaces are included in 1.47 language info' ); // Taqasta"
 	);
 
+	// * ActionEntryPointTest::testForceSafeMode replaces the
+	//   UserOptionsLookup with a stub whose defaults only contain
+	//   'forcesafemode' and 'skin'. VisualEditor's page-view hook reads
+	//   its 'visualeditor-editor' option through that stub, gets null
+	//   and its string-typed getLastEditor() throws a TypeError. The
+	//   real lookup never returns null here because VisualEditor
+	//   registers 'visualeditor' as the option's default, so add that
+	//   default to the stub (the same stub is used by
+	//   testForceSafeModeTryNormaliseRedirect)
+	_patchFile(
+		"$phpunitDir/includes/Actions/ActionEntryPointTest.php",
+		'visualeditor-editor',
+		"'forcesafemode' => 0,\n"
+			. "\t\t\t\t'skin' => \$skin",
+		"'forcesafemode' => 0,\n"
+			. "\t\t\t\t'skin' => \$skin,\n"
+			. "\t\t\t\t'visualeditor-editor' => 'visualeditor'"
+	);
+
 	// Fails when using PHPUNIT_USE_NORMAL_TABLES=1
 	_patchFile(
 		"$phpunitDir/tests/MediaWikiIntegrationTestCaseTest.php",
