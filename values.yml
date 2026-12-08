@@ -43,7 +43,7 @@ extensions:
       Wikidata ID: Q21676069
       repository: https://github.com/edwardspec/mediawiki-aws-s3.git
       branch: master
-      commit: 7bfe15debbb3c4247fd0b62a9cdbde94484ed7f2
+      commit: eba79d9be792b545ca1dcde261318a1a83e4b90c
       additional steps:
         - composer update
   - BetaFeatures:
@@ -80,7 +80,8 @@ extensions:
       commit: 68d3028a979248521dc01990bd5f416747f133cd
   - CommentStreams:
       Wikidata ID: Q25662100
-      commit: 75f1d1ccd3acc0bb9c43070dc4d954573e6e7cf5
+      # 10.0.0
+      commit: 0c2c19ad6bbecd7291807219c30cb19cdb9e9bf6
       additional steps:
         - composer update
   - CommonsMetadata:
@@ -124,8 +125,9 @@ extensions:
       commit: e4aab66cde2c00dccb76a3dac672392d72f9a568
   - DisplayTitle:
       Wikidata ID: Q27948979
-      branch: REL1_47
-      commit: 606e6dc14d11faaeac5bc3dc73a78781eb32b84f
+      branch: master
+      # 4.4.0
+      commit: 74dace64f617133cc73718f9747b41490853b278
   - DynamicPageList4:
       repository: https://github.com/Universal-Omega/DynamicPageList4.git
       branch: REL1_43
@@ -248,7 +250,9 @@ extensions:
       commit: dae395f521ca125082cab9e7aecc37430e53d3a9
   - OpenIDConnect:
       Wikidata ID: Q21677911
-      commit: 3025baa2807d4345507ea2f5d660df68ce789651
+      branch: master
+      # 8.5.2
+      commit: bdcc2a465387f95a5cf15b45e8c2cccebcf98860
       additional steps:
         - composer update
   - PageExchange:
@@ -262,7 +266,9 @@ extensions:
       commit: 88ad8f1805a11bb1c693ddd9e5311b059593344f
   - PluggableAuth:
       Wikidata ID: Q21678089
-      commit: 9539213b2956de75817a1466a55b463e501e78b0
+      branch: master
+      # 7.6.4
+      commit: 9819cb8b6a70a22ea71f86b5f5390ee58c109b24
   - Popups:
       Wikidata ID: Q21678087
       commit: 600382e23612d5f1d995a244c4919a80175876d6
@@ -325,7 +331,9 @@ extensions:
       commit: eec21dba09d7e70443c8187a558f08fc30ae658d
   - TitleIcon:
       Wikidata ID: Q21678880
-      commit: a16773459586b4f1a679b330a2732c420bab67fb
+      branch: master
+      # 6.4.0
+      commit: 1244b46c4be8985536c7b04bee4ffc5cefc7eb12
   - UniversalLanguageSelector:
       Wikidata ID: Q21678941
       commit: bb7a3aa7fffa5d939357157b8799d9fe2bf5bbda
