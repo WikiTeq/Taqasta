@@ -1,7 +1,11 @@
 # MediaWiki core
+# $MW_CORE_VERSION names the release tag to clone and $MW_CORE_COMMIT is the
+# commit that tag points at; the checkout is verified against the commit so
+# the image ships the exact release even if the tag is ever re-pointed.
 RUN set -x; \
 	git clone --depth 1 -b $MW_CORE_VERSION https://github.com/wikimedia/mediawiki.git $MW_HOME && \
 	cd $MW_HOME && \
+	test "$(git rev-parse HEAD)" = "$MW_CORE_COMMIT" && \
 	git submodule update --init --recursive
 
 # Add Bootstrap to LocalSettings.php if the web installer added the Chameleon skin
