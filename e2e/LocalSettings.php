@@ -218,6 +218,34 @@ function _fixCoreTests() {
 			. "\t\t\$this->setGroupPermissions( '*', 'upload', false );"
 	);
 
+	// SpecialUploadStashTest::testGetRestriction assumes that removing the
+	// 'upload' right from the 'user' group is enough to forbid uploads,
+	// but we grant 'upload' to '*' for the e2e tests (see above)
+	_patchFile(
+		"$phpunitDir/includes/Specials/SpecialUploadStashTest.php",
+		"'*', 'upload'",
+		"\$this->setGroupPermissions( [ 'user' => [ 'upload' => false ] ] );",
+		"\$this->setGroupPermissions( [ 'user' => [ 'upload' => false ] ] );\n"
+			. "\t\t\$this->setGroupPermissions( '*', 'upload', false );"
+	);
+
+	// * testMoveOverShared posts the move form three times and
+	//   SpecialMovePage::doSubmit() rate-limits every post. The test
+	//   replaces the user's rights without 'autoconfirmed', which makes
+	//   the user a "newbie" for rate limiting (2 moves per 120 s), so
+	//   the third post is throttled and the move never happens. Give
+	//   the test user the autoconfirmed right a real user would have.
+	_patchFile(
+		"$phpunitDir/includes/Specials/SpecialMovePageTest.php",
+		"'reupload-shared', 'createpage', 'autoconfirmed'",
+		"[ 'edit', 'move', 'movefile', 'reupload-shared', 'createpage' ] );\n"
+			. "\t\t[ \$html ] = \$this->postSpecialMovePage( \$customUser, 'File:A.png', 'File:B.png' );\n"
+			. "\t\t\$this->assertStringContainsString( '(move-over-sharedrepo', \$html );",
+		"[ 'edit', 'move', 'movefile', 'reupload-shared', 'createpage', 'autoconfirmed' ] );\n"
+			. "\t\t[ \$html ] = \$this->postSpecialMovePage( \$customUser, 'File:A.png', 'File:B.png' );\n"
+			. "\t\t\$this->assertStringContainsString( '(move-over-sharedrepo', \$html );"
+	);
+
 	// * DatabaseMySQL::selectSQLText() only uses max_statement_time on MariaDB
 	//   and we are testing with normal MySQL - why doesn't the test check that!
 	_patchFile(
