@@ -192,7 +192,7 @@ extensions:
   - Lingo:
       Wikidata ID: Q21677266
       branch: REL1_47
-      commit: 43f94bb15b07bba11e490237478b386d35f9b4fb
+      commit: b5bf6a9a124f9eaf563edb81ccd8cd955b9bee80
   - LinkSuggest:
       Wikidata ID: Q21677268
       commit: 5a2a33e13695a9a249682be70723d6b39d233626
