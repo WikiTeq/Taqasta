@@ -143,7 +143,7 @@ extensions:
       Wikidata ID: Q123153544
       repository: https://github.com/StarCitizenWiki/mediawiki-extensions-EmbedVideo.git
       branch: master
-      commit: d0aa2a3245c1308362b2ce77df1f6bb3e2bf6579
+      commit: 34d1e95f22bbc50723968dd0700b6672d75f6106
   - EventLogging:
       Wikidata ID: Q21676443
       commit: 411fc0d6c8538b0064e0d75b5302534c7f28ac50
