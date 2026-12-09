@@ -639,3 +639,10 @@ patches:
   # requires psr/log ^3, which upstream api-base 3.1.0 supports.
   - name: RemoteWiki.api-base-3.diff
     path: extensions/RemoteWiki
+  # RottenLinks' fresh-install schema indexes the BLOB column
+  # rl_externallink without a prefix length, which MySQL rejects
+  # (error 1170); restore the (50) prefix that the extension's own
+  # upgrade patch uses. Present in every upstream version that
+  # supports MediaWiki 1.47.
+  - name: RottenLinks.fresh-install-schema.diff
+    path: extensions/RottenLinks
