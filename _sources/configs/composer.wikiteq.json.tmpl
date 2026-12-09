@@ -27,6 +27,37 @@
 		}
 	},
 	"repositories": [
+		{
+			"type": "package",
+			"package": {
+				"name": "addwiki/mediawiki-api-base",
+				"version": "3.1.0",
+				"type": "library",
+				"source": {
+					"type": "git",
+					"url": "https://github.com/addwiki/mediawiki-api-base.git",
+					"reference": "f448daf517f7b89e2c4216c3a89892ea521a15ea"
+				},
+				"dist": {
+					"type": "zip",
+					"url": "https://api.github.com/repos/addwiki/mediawiki-api-base/zipball/f448daf517f7b89e2c4216c3a89892ea521a15ea",
+					"reference": "f448daf517f7b89e2c4216c3a89892ea521a15ea",
+					"shasum": ""
+				},
+				"require": {
+					"php": ">=8.1",
+					"guzzlehttp/guzzle": "~6.3||~7.0",
+					"guzzlehttp/promises": "~1.0|~2.0",
+					"psr/log": "~3.0",
+					"mediawiki/oauthclient": "^2.1"
+				},
+				"autoload": {
+					"psr-4": {
+						"Addwiki\\Mediawiki\\Api\\": "src/"
+					}
+				}
+			}
+		},
 		{{- range $index, $ext := (ds "values").repositories }}
 		{
 			"type": "{{ $ext.type }}",

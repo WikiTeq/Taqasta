@@ -109,9 +109,7 @@ const DOCKER_EXTENSIONS = [
 	'IframePage',
 	'ImageMap', # bundled
 	'InputBox', # bundled
-	'Interwiki', # bundled
 	'Jiki',
-	'JWTAuth',
 	'LDAPAuthentication2',
 	'LDAPAuthorization',
 	'LDAPProvider',
@@ -133,7 +131,6 @@ const DOCKER_EXTENSIONS = [
 	'MassMessageEmail',
 	'MassPasswordReset',
 	'Math',
-	'MediaUploader',
 	'Mermaid',
 	'MobileDetect',
 	'MobileFrontend',
@@ -298,6 +295,13 @@ $wgDBTableOptions = "ENGINE=InnoDB, DEFAULT CHARSET=binary";
 # about this MediaWiki instance. The Wikimedia Foundation shares this data
 # with MediaWiki developers to help guide future development efforts.
 $wgPingback = false;
+
+# MediaWiki 1.47 renders page views with Parsoid by default. Semantic
+# MediaWiki does not support Parsoid yet (SemanticMediaWiki#7205), so keep
+# page views on the legacy parser. VisualEditor is unaffected: it keeps
+# using Parsoid internally for editing, as it has since MediaWiki 1.35.
+# A wiki can re-enable Parsoid page views in its own LocalSettings.php.
+$wgUseParsoidParser = false;
 
 ## If you use ImageMagick (or any other shell command) on a
 ## Linux server, this will need to be set to the name of an

@@ -1,5 +1,6 @@
-ENV MW_VERSION=REL1_43 \
-	MW_CORE_VERSION=1.43.11 \
+ENV MW_VERSION=REL1_47 \
+	MW_CORE_VERSION=1.47.0 \
+	MW_CORE_COMMIT=bf9e5a42c7bed1ca3b3ece89f53f0aef9bd68124 \
 	WWW_ROOT=/var/www/mediawiki \
 	MW_HOME=/var/www/mediawiki/w \
 	MW_LOG=/var/log/mediawiki \

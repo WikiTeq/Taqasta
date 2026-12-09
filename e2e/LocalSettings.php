@@ -14,6 +14,24 @@ $wgCacheDirectory = false;
 $wgSecretKey = 'jf843y8973098waujda9odu89seyf9s4fy98sof49gyh47e3w9yhf9os';
 $wgEnableUploads = true;
 
+// DockerSettings disables email unless MW_ENABLE_EMAIL is set, but many
+// core tests assume email is enabled, as it is in upstream test setups;
+// enable it here instead of patching each of those tests
+$wgEnableEmail = true;
+$wgEnableUserEmail = true;
+
+// MediaWiki 1.45+ throttles temporary-account creation to 1 per 10 minutes
+// and 6 per day per IP by default. The PHPUnit database suite creates
+// several temporary users in quick succession, so the second creation is
+// throttled and PopulateUserIsTempTest::testDoDBUpdates fails (it expects
+// 2 pre-existing temporary users and finds 1). Wikimedia CI disables the
+// throttles for the suite; do the same here. Test settings only.
+$wgTempAccountCreationThrottle = [];
+
+// Parsoid linting is off unless configured; core's DevelopmentSettings
+// enables it for tests, and the Parsoid REST lint handler tests need it
+$wgParsoidSettings['linting'] = true;
+
 wfLoadSkin( 'Vector' );
 $wgDefaultSkin = 'vector';
 
@@ -30,9 +48,6 @@ $wgVisualEditorShowBetaWelcome = false;
 
 // Allow testing uploads without needing to log in
 $wgGroupPermissions['*']['upload'] = true;
-
-// Needed so that the 'interwiki' right gets documented by the extension
-wfLoadExtension( 'Interwiki' );
 
 // MWDebugTest::testMessagesFromErrorChannel() depends on E_USER_DEPRECATED
 // not being filtered out
@@ -56,6 +71,8 @@ $wgScribuntoEngineConf['luasandbox'] = [
 	'profilerPeriod' => 0.02,
 	'allowEnvFuncs' => false,
 	'maxLangCacheSize' => 30,
+	// Required since 1.47, the engine reads this key unconditionally
+	'shareInvocationEnv' => false,
 ];
 
 function _patchFile(
@@ -76,16 +93,21 @@ function _patchFile(
 function _fixCoreTests() {
 	$phpunitDir = dirname( __FILE__, 2 ) . "/tests/phpunit";
 	// PHPUnit test fixes:
-	// * delete tests/phpunit/unit/includes/user/TempUser/ScrambleMappingTest.php
+	// * delete tests/phpunit/unit/includes/User/TempUser/ScrambleMappingTest.php
 	//   because it is broken, 6e4836f61b9eedf3ccc28265a3faeea31857de41 was not
 	//   backported to 1.43. Our image contains neither the `gmp` nor the `bcmath`
 	//   PHP extensions, so the ScrambleMapping class cannot be tested
-	@unlink( "$phpunitDir/unit/includes/user/TempUser/ScrambleMappingTest.php" );
+	@unlink( "$phpunitDir/unit/includes/User/TempUser/ScrambleMappingTest.php" );
 
 	// * delete BackupDumperPageTest - we don't use XML dumps and there are a
 	//   lot of failures about revisions not existing - every single test in
 	//   that file failed or errored.
 	@unlink( "$phpunitDir/maintenance/BackupDumperPageTest.php" );
+
+	// * delete SqlBagOStuffIntegrationTest - it backs its test caches with
+	//   SQLite, and our image contains neither the sqlite3 nor the
+	//   pdo_sqlite PHP extensions
+	@unlink( "$phpunitDir/includes/ObjectCache/SqlBagOStuffIntegrationTest.php" );
 
 	// Settings might be read multiple times, so when changing test files make
 	// sure to add a guard to ensure that the change is only applied once
@@ -94,7 +116,7 @@ function _fixCoreTests() {
 	//   should be done in TestSetup::applyInitialConfig() but
 	//   ef378b7a64dd9c5463acd6aea23358dd7f034efb was not backported to 1.43
 	_patchFile(
-		dirname( __FILE__, 2 ) . "/tests/common/TestSetup.php",
+		dirname( __FILE__, 2 ) . "/tests/Common/TestSetup.php",
 		'wgAutoCreateTempUser',
 		"global \$wgOpenTelemetryConfig;",
 		"global \$wgOpenTelemetryConfig;\n"
@@ -106,7 +128,7 @@ function _fixCoreTests() {
 	//   up the config that it needs instead of relying on the underlying wiki
 	//   configuration
 	_patchFile(
-		"$phpunitDir/includes/specials/SpecialMuteTest.php",
+		"$phpunitDir/includes/Specials/SpecialMuteTest.php",
 		'EnableUserEmail,',
 		"\$this->overrideConfigValue( MainConfigNames::EnableUserEmailMuteList, true );",
 		"\$this->overrideConfigValue( MainConfigNames::EnableUserEmailMuteList, true );\n"
@@ -114,18 +136,16 @@ function _fixCoreTests() {
 	);
 
 	// * Enable $wgEnableEmail for SpecialPasswordResetTest tests
+	// In 1.47 the test has its own setUp() that overrides config values,
+	// so add EnableEmail to that list instead of adding a new method
 	_patchFile(
-		"$phpunitDir/includes/specials/SpecialPasswordResetTest.php",
+		"$phpunitDir/includes/Specials/SpecialPasswordResetTest.php",
 		'EnableEmail',
-		"use TempUserTestTrait;",
-		// Unlike SpecialMuteTest, there is no existing `use` for MainConfigNames,
-		// nor is there a setUp() method
-		"use TempUserTestTrait;\n"
-			. "\n"
-			. "\tprotected function setUp(): void {\n"
-			. "\t\tparent::setUp();\n"
-			. "\t\t\$this->overrideConfigValue( \\MediaWiki\\MainConfigNames::EnableEmail, true );\n"
-			. "\t}"
+		"MainConfigNames::AuthManagerAutoConfig => \$authConfig\n"
+			. "\t\t] );",
+		"MainConfigNames::AuthManagerAutoConfig => \$authConfig,\n"
+			. "\t\t\tMainConfigNames::EnableEmail => true\n"
+			. "\t\t] );"
 	);
 
 	// * UploadedFileStreamTest::testConstruct_notReadable fails because an
@@ -161,7 +181,7 @@ function _fixCoreTests() {
 	// of doing some other stuff, we need to clear the hook now so that wikitext
 	// tests pass
 	_patchFile(
-		"$phpunitDir/includes/content/TextContentHandlerIntegrationTest.php",
+		"$phpunitDir/includes/Content/TextContentHandlerIntegrationTest.php",
 		'SkinEditSectionLinks',
 		"\$po = \$contentRenderer->getParserOutput",
 		"\$this->clearHook( 'SkinEditSectionLinks' );\n"
@@ -170,7 +190,7 @@ function _fixCoreTests() {
 
 	// Need to clear the hook here too
 	_patchFile(
-		"$phpunitDir/includes/parser/ParserOutputTest.php",
+		"$phpunitDir/includes/Parser/ParserOutputTest.php",
 		"SkinEditSectionLinks",
 		"\$this->overrideConfigValue( MainConfigNames::DefaultSkin, 'fallback' );",
 		"\$this->overrideConfigValue( MainConfigNames::DefaultSkin, 'fallback' );\n"
@@ -180,7 +200,7 @@ function _fixCoreTests() {
 	// * DefaultPreferencesFactoryTest assumes that email is enabled, and
 	//   EnableUserEmailMuteList is only checked when EnableUserEmail is true
 	_patchFile(
-		"$phpunitDir/includes/preferences/DefaultPreferencesFactoryTest.php",
+		"$phpunitDir/includes/Preferences/DefaultPreferencesFactoryTest.php",
 		'EnableEmail',
 		"MainConfigNames::UsePigLatinVariant => false,",
 		"MainConfigNames::UsePigLatinVariant => false,\n"
@@ -191,17 +211,45 @@ function _fixCoreTests() {
 	// Test assumes that anonymous users cannot upload files, but we changed
 	// that for the e2e tests
 	_patchFile(
-		"$phpunitDir/includes/api/ApiEditPageTest.php",
+		"$phpunitDir/includes/Api/ApiEditPageTest.php",
 		'setGroupPermissions',
 		'public function testCreateImageRedirectAnon() {',
 		"public function testCreateImageRedirectAnon() {\n"
 			. "\t\t\$this->setGroupPermissions( '*', 'upload', false );"
 	);
 
+	// SpecialUploadStashTest::testGetRestriction assumes that removing the
+	// 'upload' right from the 'user' group is enough to forbid uploads,
+	// but we grant 'upload' to '*' for the e2e tests (see above)
+	_patchFile(
+		"$phpunitDir/includes/Specials/SpecialUploadStashTest.php",
+		"'*', 'upload'",
+		"\$this->setGroupPermissions( [ 'user' => [ 'upload' => false ] ] );",
+		"\$this->setGroupPermissions( [ 'user' => [ 'upload' => false ] ] );\n"
+			. "\t\t\$this->setGroupPermissions( '*', 'upload', false );"
+	);
+
+	// * testMoveOverShared posts the move form three times and
+	//   SpecialMovePage::doSubmit() rate-limits every post. The test
+	//   replaces the user's rights without 'autoconfirmed', which makes
+	//   the user a "newbie" for rate limiting (2 moves per 120 s), so
+	//   the third post is throttled and the move never happens. Give
+	//   the test user the autoconfirmed right a real user would have.
+	_patchFile(
+		"$phpunitDir/includes/Specials/SpecialMovePageTest.php",
+		"'reupload-shared', 'createpage', 'autoconfirmed'",
+		"[ 'edit', 'move', 'movefile', 'reupload-shared', 'createpage' ] );\n"
+			. "\t\t[ \$html ] = \$this->postSpecialMovePage( \$customUser, 'File:A.png', 'File:B.png' );\n"
+			. "\t\t\$this->assertStringContainsString( '(move-over-sharedrepo', \$html );",
+		"[ 'edit', 'move', 'movefile', 'reupload-shared', 'createpage', 'autoconfirmed' ] );\n"
+			. "\t\t[ \$html ] = \$this->postSpecialMovePage( \$customUser, 'File:A.png', 'File:B.png' );\n"
+			. "\t\t\$this->assertStringContainsString( '(move-over-sharedrepo', \$html );"
+	);
+
 	// * DatabaseMySQL::selectSQLText() only uses max_statement_time on MariaDB
 	//   and we are testing with normal MySQL - why doesn't the test check that!
 	_patchFile(
-		"$phpunitDir/integration/includes/db/DatabaseMysqlTest.php",
+		"$phpunitDir/integration/includes/DB/DatabaseMysqlTest.php",
 		"MariaDB",
 		'public function testQueryTimeout() {',
 		"public function testQueryTimeout() {\n"
@@ -212,24 +260,56 @@ function _fixCoreTests() {
 	//   DatabaseMySQL::isConnectionError() and so this is just a generic
 	//   DBQueryError
 	_patchFile(
-		"$phpunitDir/integration/includes/db/DatabaseMysqlTest.php",
+		"$phpunitDir/integration/includes/DB/DatabaseMysqlTest.php",
 		"Taqasta",
 		// There are multiple mentions of DBQueryDisconnectedError so we need
 		// a bit more context
 		"\$this->conn->query( 'KILL (SELECT connection_id())', __METHOD__ );\n"
 			. "\t\t\t\$this->fail( \"No DBQueryDisconnectedError caught\" );\n"
-			. "\t\t} catch ( DBQueryDisconnectedError \$e ) {\n"
-			. "\t\t\t\$this->assertInstanceOf( DBQueryDisconnectedError::class, \$e );",
+			. "\t\t} catch ( DBQueryDisconnectedError ) {",
 		"\$this->conn->query( 'KILL (SELECT connection_id())', __METHOD__ );\n"
 			. "\t\t\t\$this->fail( \"No DBQueryDisconnectedError caught\" );\n"
-			. "\t\t} catch ( DBQueryError \$e ) { // Taqasta fix\n"
-			. "\t\t\t\$this->assertInstanceOf( DBQueryError::class, \$e );"
+			. "\t\t} catch ( DBQueryError ) { // Taqasta fix"
+	);
+
+	// * SpecialVersion::getVersion() appends the git HEAD hash, and these
+	//   tests assert it is there - but the image is built from a source
+	//   copy without a .git directory, so there is no hash to report
+	_patchFile(
+		"$phpunitDir/integration/includes/Specials/SpecialVersionTest.php",
+		'Taqasta',
+		"public function testGetVersion(): void {\n"
+			. "\t\t\$this->assertSame(\n"
+			. "\t\t\tMW_VERSION . ' (parentheses: ' . substr( GitInfo::repo()->getHeadSHA1(), 0, 7 ) . ')',\n"
+			. "\t\t\tSpecialVersion::getVersion( '', 'qqx' )\n"
+			. "\t\t);\n"
+			. "\t}\n"
+			. "\n"
+			. "\tpublic function testGetVersionForNoDB(): void {",
+		"public function testGetVersion(): void {\n"
+			. "\t\t\$this->markTestSkipped( 'The test image has no git checkout' ); // Taqasta\n"
+			. "\t}\n"
+			. "\n"
+			. "\tpublic function testGetVersionForNoDB(): void {\n"
+			. "\t\t\$this->markTestSkipped( 'The test image has no git checkout' ); // Taqasta"
+	);
+
+	// * VisualEditor is loaded in this test setup and registers the
+	//   'visibleLinks' parser option declaratively, so it shows up in
+	//   allCacheVaryingOptions() even with the register hook disabled
+	_patchFile(
+		"$phpunitDir/includes/Parser/ParserOptionsTest.php",
+		'Taqasta',
+		"'useParsoid', 'userlang', 'variant',\n"
+			. "\t\t], array_values( ParserOptions::allCacheVaryingOptions( true ) ) );",
+		"'useParsoid', 'userlang', 'variant', 'visibleLinks', // Taqasta\n"
+			. "\t\t], array_values( ParserOptions::allCacheVaryingOptions( true ) ) );"
 	);
 
 	// Tiny files being scaled with gd - known to cause issues, see
 	// 944a726e475043fa8de46d95293036260f25e7c5 which is only 1.44+
 	_patchFile(
-		"$phpunitDir/includes/filerepo/Thumbnail404EntryPointTest.php",
+		"$phpunitDir/includes/FileRepo/Thumbnail404EntryPointTest.php",
 		'markTestSkipped',
 		'public function testStreamOldFile( array $latestThumbnailInfo ) {',
 		"public function testStreamOldFile( array \$latestThumbnailInfo ) {\n"
@@ -241,14 +321,14 @@ function _fixCoreTests() {
 	// entire test because it is used as `@depends` for other test cases,
 	// just disable the specific assertion
 	_patchFile(
-		"$phpunitDir/includes/filerepo/ThumbnailEntryPointTest.php",
+		"$phpunitDir/includes/FileRepo/ThumbnailEntryPointTest.php",
 		'Taqasta-Skip',
 		'$this->assertGreaterThan( 500, (int)$response->getHeader( \'Content-Length\' ) );',
 		'// $this->assertGreaterThan( 500, (int)$response->getHeader( \'Content-Length\' ) ); Taqasta-Skip'
 	);
 	// But we do need to skip the testStreamOldFile for the same reason
 	_patchFile(
-		"$phpunitDir/includes/filerepo/ThumbnailEntryPointTest.php",
+		"$phpunitDir/includes/FileRepo/ThumbnailEntryPointTest.php",
 		'markTestSkipped',
 		'public function testStreamOldFile( array $latestThumbnailInfo ) {',
 		"public function testStreamOldFile( array \$latestThumbnailInfo ) {\n"
@@ -257,14 +337,14 @@ function _fixCoreTests() {
 
 	// All assume that email is enabled
 	_patchFile(
-		"$phpunitDir/includes/specials/SpecialCreateAccountTest.php",
+		"$phpunitDir/includes/Specials/SpecialCreateAccountTest.php",
 		'EnableEmail',
 		'public function testShouldShowTemporaryPasswordAndCreationReasonFieldsForRegisteredUser(): void {',
 		"public function testShouldShowTemporaryPasswordAndCreationReasonFieldsForRegisteredUser(): void {\n"
 			. "\t\t\$this->overrideConfigValue( MainConfigNames::EnableEmail, true );"
 	);
 	_patchFile(
-		"$phpunitDir/includes/auth/AuthManagerTest.php",
+		"$phpunitDir/includes/Auth/AuthManagerTest.php",
 		'EnableEmail',
 		'MainConfigNames::AuthManagerAutoConfig => $authConfig',
 		"MainConfigNames::AuthManagerAutoConfig => \$authConfig,\n"
@@ -273,14 +353,45 @@ function _fixCoreTests() {
 	// Test passes if email is enabled globally outside of the test, but within
 	// the test nothing seems to work, probably because at that point something
 	// is already cached - just delete the test entirely
-	@unlink( "$phpunitDir/includes/specials/SpecialConfirmEmailTest.php" );
+	@unlink( "$phpunitDir/includes/Specials/SpecialConfirmEmailTest.php" );
 	// same issue, but here there are other tests to keep
 	_patchFile(
-		"$phpunitDir/includes/user/UserGroupManagerTest.php",
+		"$phpunitDir/includes/User/UserGroupManagerTest.php",
 		'markTestSkipped',
 		'public function testGetImplicitGroups() {',
 		"public function testGetImplicitGroups() {\n"
 			. "\t\t\$this->markTestSkipped( 'Fails in Taqasta CI' );"
+	);
+
+	// Since 1.47 Language::getNamespaces() also returns namespaces
+	// registered by extensions; these settings load Scribunto, so its
+	// Module namespaces show up in the languageinfo results and the
+	// core test's fixed expectations no longer match
+	_patchFile(
+		"$phpunitDir/includes/Api/Query/ApiQueryLanguageinfoTest.php",
+		'Taqasta',
+		"public function testAllPropsForSingleLanguage( string \$langCode, array \$expected ) {",
+		"public function testAllPropsForSingleLanguage( string \$langCode, array \$expected ) {\n"
+			. "\t\t\$this->markTestSkipped( 'Extension namespaces are included in 1.47 language info' ); // Taqasta"
+	);
+
+	// * ActionEntryPointTest::testForceSafeMode replaces the
+	//   UserOptionsLookup with a stub whose defaults only contain
+	//   'forcesafemode' and 'skin'. VisualEditor's page-view hook reads
+	//   its 'visualeditor-editor' option through that stub, gets null
+	//   and its string-typed getLastEditor() throws a TypeError. The
+	//   real lookup never returns null here because VisualEditor
+	//   registers 'visualeditor' as the option's default, so add that
+	//   default to the stub (the same stub is used by
+	//   testForceSafeModeTryNormaliseRedirect)
+	_patchFile(
+		"$phpunitDir/includes/Actions/ActionEntryPointTest.php",
+		'visualeditor-editor',
+		"'forcesafemode' => 0,\n"
+			. "\t\t\t\t'skin' => \$skin",
+		"'forcesafemode' => 0,\n"
+			. "\t\t\t\t'skin' => \$skin,\n"
+			. "\t\t\t\t'visualeditor-editor' => 'visualeditor'"
 	);
 
 	// Fails when using PHPUNIT_USE_NORMAL_TABLES=1
