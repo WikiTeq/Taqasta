@@ -28,7 +28,6 @@ RUN set x; \
   apt-get install -y --no-install-recommends \
 	git \
 	inotify-tools \
-	apache2 \
 	gpg \
 	imagemagick \
 	librsvg2-bin \
@@ -67,6 +66,7 @@ RUN set x; \
   build-essential \
   pkg-config && \
   apt-get satisfy -y --no-install-recommends \
+	'apache2 (>= 2.4.72-1~deb12u1)' \
 	'php8.3 (>= 8.3.37)' \
 	'php8.3-mysql (>= 8.3.37)' \
 	'php8.3-cli (>= 8.3.37)' \
