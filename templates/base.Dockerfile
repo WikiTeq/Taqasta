@@ -19,7 +19,6 @@ RUN set x; \
   apt-get install -y --no-install-recommends \
     wget \
     lsb-release \
-    software-properties-common \
     apt-transport-https \
     ca-certificates && \
   wget -q -O /etc/apt/trusted.gpg.d/php.gpg https://packages.sury.org/php/apt.gpg && \
@@ -63,6 +62,7 @@ RUN set x; \
 	djvulibre-bin \
 	fonts-hosny-amiri \
 	jq \
+	tzdata-legacy \
   build-essential \
   pkg-config && \
   apt-get satisfy -y --no-install-recommends \
@@ -85,7 +85,20 @@ RUN set x; \
 	php8.3-xhprof \
 	'php8.3-dev (>= 8.3.37)' && \
 	pecl -d php_suffix=8.3 install luasandbox && \
-	pecl -d php_suffix=8.3 install excimer
+	pecl -d php_suffix=8.3 install excimer && \
+	# PS, PDF, EPS and XPS are rendered by Ghostscript
+	printf '%s\n' \
+		'  <!-- Deny PS, PDF, EPS and XPS because ImageMagick renders them through Ghostscript. -->' \
+		'  <policy domain="coder" rights="none" pattern="PS" />' \
+		'  <policy domain="coder" rights="none" pattern="PS2" />' \
+		'  <policy domain="coder" rights="none" pattern="PS3" />' \
+		'  <policy domain="coder" rights="none" pattern="EPS" />' \
+		'  <policy domain="coder" rights="none" pattern="PDF" />' \
+		'  <policy domain="coder" rights="none" pattern="XPS" />' \
+		> /tmp/imagemagick-deny.xml && \
+	python3 -c 'from pathlib import Path; src = Path("/etc/ImageMagick-7/policy.xml"); text = src.read_text(); ins = Path("/tmp/imagemagick-deny.xml").read_text(); src.write_text(text.replace("</policymap>", ins + "</policymap>", 1))' && \
+	rm /tmp/imagemagick-deny.xml && \
+	grep -q 'pattern="XPS"' /etc/ImageMagick-7/policy.xml
 
 RUN set x; \
 	apt-get -y remove php-pear php8.3-dev liblua5.1-0-dev && \
