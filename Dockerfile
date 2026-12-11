@@ -24,7 +24,6 @@ RUN set x; \
 	&& aptitude --without-recommends install -y \
 	git \
 	inotify-tools \
-	apache2 \
 	software-properties-common \
 	gpg \
 	apt-transport-https \
@@ -52,6 +51,8 @@ RUN set x; \
 	&& wget -O /etc/apt/trusted.gpg.d/php.gpg https://packages.sury.org/php/apt.gpg \
 	&& echo "deb https://packages.sury.org/php/ $(lsb_release -sc) main" | tee /etc/apt/sources.list.d/php.list \
 	&& aptitude update \
+	&& apt-get satisfy -y --no-install-recommends \
+	'apache2 (>= 2.4.72-1~deb12u1)' \
 	&& apt-get satisfy -y \
 	'php8.2 (>= 8.2.36)' \
 	'php8.2-mysql (>= 8.2.36)' \
