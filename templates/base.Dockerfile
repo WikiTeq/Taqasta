@@ -63,6 +63,7 @@ RUN set x; \
 	djvulibre-bin \
 	fonts-hosny-amiri \
 	jq \
+	tzdata-legacy \
   build-essential \
   pkg-config && \
   apt-get satisfy -y --no-install-recommends \
