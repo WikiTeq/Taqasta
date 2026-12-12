@@ -12,8 +12,21 @@ docker compose logs -f web 2>&1 | tee -a "$LOG_FILE" &
 logs_pid=$!
 trap 'kill "$logs_pid" 2>/dev/null; wait "$logs_pid" 2>/dev/null || true' EXIT
 
+smw_autoupdate_problem() {
+	grep -Fq 'Unknown SMW maintenance setup task' "$LOG_FILE" \
+		|| grep -Fq 'Auto-update skipped unknown SMW setup task' "$LOG_FILE" \
+		|| grep -Fq 'Auto-update failed: Semantic MediaWiki Elasticsearch index was not rebuilt' "$LOG_FILE" \
+		|| grep -Fq 'Auto-update failed: Semantic MediaWiki setup task still incomplete:' "$LOG_FILE" \
+		|| grep -Fq 'Auto-update failed: could not re-read Semantic MediaWiki setup tasks' "$LOG_FILE"
+}
+
 fail_fast() {
 	local fatal_count
+
+	if smw_autoupdate_problem; then
+		echo "Fail-fast: Semantic MediaWiki autoupdate left work unfinished" >&2
+		return 0
+	fi
 
 	fatal_count=$(grep -cE 'Fatal error:|PHP Fatal error:' "$LOG_FILE" 2>/dev/null || true)
 	if [ "$fatal_count" -eq 0 ]; then
@@ -52,3 +65,10 @@ while ! grep -Fq "$MARKER" "$LOG_FILE"; do
 	fi
 	sleep 1
 done
+
+# The unknown-task line can arrive in the same read as the marker.
+if smw_autoupdate_problem; then
+	echo "Fail-fast: Semantic MediaWiki autoupdate left work unfinished" >&2
+	tail -40 "$LOG_FILE" >&2 || true
+	exit 1
+fi

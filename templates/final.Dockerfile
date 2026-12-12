@@ -74,6 +74,7 @@ COPY _sources/images/favicon.ico $WWW_ROOT/
 COPY _sources/taqasta/DockerSettings.php $MW_HOME/
 COPY _sources/taqasta/non-prod-indicator $MW_HOME/resources/wikiteq-non-prod/
 COPY _sources/taqasta/getMediawikiSettings.php /
+COPY _sources/taqasta/runSmwRebuildElasticIndex.php /
 COPY _sources/configs/mpm_prefork.conf /etc/apache2/mods-available/mpm_prefork.conf.template
 
 RUN set -x; \
