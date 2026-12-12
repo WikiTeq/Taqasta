@@ -60,6 +60,7 @@ COPY _sources/configs/msmtprc /etc/
 COPY _sources/configs/mediawiki.conf /etc/apache2/sites-enabled/
 COPY _sources/configs/status.conf /etc/apache2/mods-available/
 COPY _sources/configs/scan.conf /etc/clamd.d/scan.conf
+COPY _sources/configs/mariadb-client.cnf /etc/mysql/mariadb.conf.d/99-skip-ssl-verify-server-cert.cnf
 
 # UPDATE code related to PHP_ERROR_REPORTING in run-apache.sh when the paths changed
 COPY _sources/configs/php_cli_*.ini _sources/configs/php_common_*.ini /etc/php/8.3/cli/conf.d/
