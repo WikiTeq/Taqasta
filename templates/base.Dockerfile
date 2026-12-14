@@ -11,6 +11,9 @@ ENV MW_VERSION=REL1_43 \
 	APACHE_LOG_DIR=/var/log/apache2 \
 	GIT_HTTP_USER_AGENT="WikiTeq-Taqasta/1.0 (https://wikiteq.com)"
 
+# ImageMagick policy installer, run in the system setup below
+COPY _sources/scripts/imagemagick-policy.py /tmp/imagemagick-policy.py
+
 # System setup
 RUN set x; \
   rm -rf /var/lib/apt/lists/* && \
@@ -86,19 +89,12 @@ RUN set x; \
 	'php8.3-dev (>= 8.3.37)' && \
 	pecl -d php_suffix=8.3 install luasandbox && \
 	pecl -d php_suffix=8.3 install excimer && \
-	# PS, PDF, EPS and XPS are rendered by Ghostscript
-	printf '%s\n' \
-		'  <!-- Deny PS, PDF, EPS and XPS because ImageMagick renders them through Ghostscript. -->' \
-		'  <policy domain="coder" rights="none" pattern="PS" />' \
-		'  <policy domain="coder" rights="none" pattern="PS2" />' \
-		'  <policy domain="coder" rights="none" pattern="PS3" />' \
-		'  <policy domain="coder" rights="none" pattern="EPS" />' \
-		'  <policy domain="coder" rights="none" pattern="PDF" />' \
-		'  <policy domain="coder" rights="none" pattern="XPS" />' \
-		> /tmp/imagemagick-deny.xml && \
-	python3 -c 'from pathlib import Path; src = Path("/etc/ImageMagick-7/policy.xml"); text = src.read_text(); ins = Path("/tmp/imagemagick-deny.xml").read_text(); src.write_text(text.replace("</policymap>", ins + "</policymap>", 1))' && \
-	rm /tmp/imagemagick-deny.xml && \
-	grep -q 'pattern="XPS"' /etc/ImageMagick-7/policy.xml
+	# Deny the Ghostscript-backed ImageMagick formats (PS/PDF/EPS/XPS
+	# family, aliases included). The installer parses the packaged
+	# policy XML, appends the deny rules, and verifies the effective
+	# policy, so a packaged-policy change fails the build loudly.
+	python3 /tmp/imagemagick-policy.py && \
+	rm /tmp/imagemagick-policy.py
 
 RUN set x; \
 	apt-get -y remove php-pear php8.3-dev liblua5.1-0-dev && \
