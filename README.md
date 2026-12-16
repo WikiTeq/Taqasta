@@ -5,6 +5,7 @@
 Enterprise MediaWiki Docker image with Docker Compose and Kubernetes deployment templates.
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/mediawiki?referralCode=hNtFFf&utm_medium=integration&utm_source=template&utm_campaign=generic)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/WikiTeq/Taqasta)
 
 ## Philosophy
 
@@ -84,3 +85,17 @@ The template provisions Taqasta and required services automatically. During setu
 1. Once the deployment is live, Railway will assign a public URL that you can use to access your wiki
 2. Optionally attach a custom domain in the Railway dashboard under **Settings → Networking → Custom Domain** and update `MW_SITE_SERVER` ENV variable in the **Environment Variables** section
 3. The wiki installer runs automatically on first boot; after a short initialization you can log in with the admin credentials you configured in `MW_ADMIN_USER` and `MW_ADMIN_PASS`
+
+## Deploy on Render
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/WikiTeq/Taqasta)
+
+Click the button above to deploy Taqasta on [Render](https://render.com/) from the [render.yaml](render.yaml) Blueprint in this repository.
+
+The Blueprint creates one web service from the published `ghcr.io/wikiteq/taqasta:latest` image, with a persistent disk mounted at `/mediawiki` and SQLite as the database. That is the smallest working shape and suits a small or trial wiki. During setup, Render asks for `MW_ADMIN_USER`, `MW_ADMIN_PASS`, and `MW_SITE_NAME`. The wiki installer runs automatically on first boot; after a short initialization you can log in with the admin credentials you configured.
+
+### Post-deploy steps
+
+1. Once the deployment is live, Render assigns a public URL (`https://<name>.onrender.com`) that you can use to access your wiki.
+2. Set the `MW_SITE_SERVER` environment variable to that URL (or to a custom domain) under **Environment** in the Render dashboard, then redeploy.
+3. For a production wiki, use an external MySQL server instead of SQLite: set `MW_DB_TYPE` to `mysql` and set `MW_DB_SERVER`, `MW_DB_NAME`, `MW_DB_USER`, and `MW_DB_PASS`. Keep the persistent disk for uploads and configuration.
