@@ -70,6 +70,7 @@ RUN set x; \
   pkg-config && \
   apt-get satisfy -y --no-install-recommends \
 	'apache2 (>= 2.4.72-1~deb12u1)' \
+	'ffmpeg (>= 7:7.1.6-0+deb13u1)' \
 	'php8.3 (>= 8.3.37)' \
 	'php8.3-mysql (>= 8.3.37)' \
 	'php8.3-cli (>= 8.3.37)' \
