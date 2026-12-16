@@ -1,0 +1,44 @@
+# Render Blueprint for Taqasta (https://render.com/docs/blueprint-spec)
+#
+# One web service from the published Taqasta image, with SQLite on a
+# persistent disk. This is the smallest working shape: no separate
+# database service. For a production wiki, point MW_DB_* at an external
+# MySQL server instead and drop MW_DB_TYPE: sqlite.
+services:
+  - type: web
+    name: taqasta
+    runtime: image
+    plan: starter
+    image:
+      url: ghcr.io/wikiteq/taqasta:latest
+    healthCheckPath: /
+    disk:
+      name: taqasta-data
+      mountPath: /mediawiki
+      sizeGB: 10
+    envVars:
+      # Apache in the image listens on port 80. Render routes traffic to
+      # the port named by PORT, so PORT must stay 80.
+      - key: PORT
+        value: "80"
+      # SQLite database file lives on the persistent disk
+      # ($MW_VOLUME/sqlite, MW_VOLUME=/mediawiki in the image).
+      - key: MW_DB_TYPE
+        value: sqlite
+      - key: MW_DB_NAME
+        value: mediawiki
+      # Asked for at Blueprint creation; never stored in git.
+      - key: MW_ADMIN_USER
+        sync: false
+      - key: MW_ADMIN_PASS
+        sync: false
+      - key: MW_SITE_NAME
+        sync: false
+      # Set to the public URL Render assigns (https://<name>.onrender.com)
+      # or to a custom domain, after the first deploy.
+      - key: MW_SITE_SERVER
+        sync: false
+      - key: MW_SECRET_KEY
+        generateValue: true
+      - key: APACHE_LOG_TO_STDOUT
+        value: "true"
