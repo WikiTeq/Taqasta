@@ -40,7 +40,6 @@ RUN set x; \
 	vim \
 	mc \
 	nano \
-	ffmpeg \
 	curl \
 	iputils-ping \
 	unzip \
@@ -77,7 +76,6 @@ RUN set x; \
 	'php8.3-gd (>= 8.3.37)' \
 	'php8.3-mbstring (>= 8.3.37)' \
 	'php8.3-xml (>= 8.3.37)' \
-	'php8.3-mysql (>= 8.3.37)' \
 	'php8.3-intl (>= 8.3.37)' \
 	'php8.3-opcache (>= 8.3.37)' \
 	php8.3-apcu \
