@@ -55,8 +55,8 @@ extensions:
   - Cargo:
       Wikidata ID: Q21676223
       branch: master
-      # 3.9.4
-      commit: b3cc797aa8a1575f7ce4a7c5b0a1979698d582f5
+      # 3.9.7
+      commit: 179c56364178eb4a9b87b07638ab7030b1cd5369
   - CharInsert:
       Wikidata ID: Q21676306
       commit: ee7b17910ece1ebaf6ad53857926d797b0ff374d
