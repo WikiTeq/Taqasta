@@ -257,8 +257,8 @@ extensions:
   - PageForms:
       Wikidata ID: Q21678466
       branch: master
-      # 6.0.11
-      commit: 88ad8f1805a11bb1c693ddd9e5311b059593344f
+      # 6.2
+      commit: 3bb0cc220f1df00a2ef51146d2f51a6dac2339d9
   - PluggableAuth:
       Wikidata ID: Q21678089
       commit: 4ef6f74c067f9ff81b78fd64b9780a82ccce97f3
