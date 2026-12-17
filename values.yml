@@ -253,7 +253,8 @@ extensions:
         - composer update
   - PageExchange:
       Wikidata ID: Q123116960
-      commit: afda8c1ebe6e870841df47f9abeba5ac590594d7
+      branch: master
+      commit: 96e577900c8120cc7117c0cdc351083560166391
   - PageForms:
       Wikidata ID: Q21678466
       branch: master
