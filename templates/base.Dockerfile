@@ -86,7 +86,18 @@ RUN set x; \
 	'php8.3-zip (>= 8.3.37)' \
 	php8.3-xhprof \
 	'php8.3-dev (>= 8.3.37)' && \
-	pecl -d php_suffix=8.3 install luasandbox && \
+	# LuaSandbox 4.2.1 is not on PECL yet and upstream dropped package.xml,
+	# so build the fixed upstream tag from source.
+	wget -q -O /tmp/luasandbox.tgz https://github.com/wikimedia/php-luasandbox/archive/refs/tags/4.2.1.tar.gz && \
+	mkdir -p /tmp/luasandbox && \
+	tar -xzf /tmp/luasandbox.tgz -C /tmp/luasandbox --strip-components=1 && \
+	cd /tmp/luasandbox && \
+	phpize8.3 && \
+	./configure --with-php-config=php-config8.3 && \
+	make -j"$(nproc)" && \
+	make install && \
+	cd / && \
+	rm -rf /tmp/luasandbox /tmp/luasandbox.tgz && \
 	pecl -d php_suffix=8.3 install excimer && \
 	# Deny the Ghostscript-backed ImageMagick formats (PS/PDF/EPS/XPS
 	# family, aliases included). The installer parses the packaged
