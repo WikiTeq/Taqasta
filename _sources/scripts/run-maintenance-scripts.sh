@@ -149,7 +149,8 @@ run_maintenance_script_if_needed () {
         i=3
         while [ -n "${!i}" ]
         do
-            if [ ! -f "$(echo "${!i}" | awk '{print $1}')" ]; then
+            script_path=$(echo "${!i}" | awk '{print $1}')
+            if [ ! -f "$script_path" ]; then
                 echo >&2 "Maintenance script does not exit: ${!i}"
                 return 0;
             fi
@@ -157,7 +158,6 @@ run_maintenance_script_if_needed () {
             runuser -c "php ${!i}" -s /bin/bash "$WWW_USER"
             rc=$?
             if [ "$rc" -ne 0 ]; then
-                script_path=$(echo "${!i}" | awk '{print $1}')
                 # Exit 10 means the new index matches the live one. That is success:
                 # record it, or the next pod start runs this script again.
                 if [ "$rc" -eq 10 ] && [[ "$script_path" == *UpdateSearchIndexConfig.php ]]; then
@@ -335,6 +335,8 @@ run_autoupdate () {
 #        UPDATE_DATABASE_ANYWAY=false
 #    fi
 
+    # --SMWUpgradeKey needs the database. The wait inside run_maintenance_script_if_needed is too late.
+    waitdatabase || return $?
     SMW_UPGRADE_KEY=$(php /getMediawikiSettings.php --SMWUpgradeKey)
     run_maintenance_script_if_needed 'maintenance_update' "$MW_VERSION-$MW_CORE_VERSION-$MW_MAINTENANCE_UPDATE-$VERSION_HASH-$SMW_UPGRADE_KEY" \
         'maintenance/update.php --quick' || {
@@ -348,6 +350,9 @@ run_autoupdate () {
 
     # Run incomplete SemanticMediawiki setup tasks
     SMW_INCOMPLETE_TASKS=$(php /getMediawikiSettings.php --SWMIncompleteSetupTasks --format=space)
+    smw_elastic_index_rebuilt=
+    smw_elastic_failed=
+    smw_unknown_task=
     for task in $SMW_INCOMPLETE_TASKS
     do
         case $task in
@@ -359,8 +364,31 @@ run_autoupdate () {
                 run_maintenance_script_if_needed 'maintenance_semantic_updateEntityCountMap' "always" \
                     'extensions/SemanticMediaWiki/maintenance/updateEntityCountMap.php'
                 ;;
+            smw-populatehashfield-incomplete|smw-install-incomplete-populate-hash-field)
+                run_maintenance_script_if_needed 'maintenance_semantic_populateHashField' "always" \
+                    'extensions/SemanticMediaWiki/maintenance/populateHashField.php'
+                ;;
+            smw-install-incomplete-elasticstore-indexrebuild|smw-elastic-rebuildelasticindex-run-incomplete)
+                # rebuildElasticIndex.php exits 0 when it did not rebuild, and it
+                # leaves the legacy flag set. The wrapper clears that flag only
+                # after the script prints "Rebuilding indices" and not
+                # "are not available".
+                if [ -z "$smw_elastic_index_rebuilt" ]; then
+                    if run_maintenance_script_if_needed 'maintenance_semantic_rebuildElasticIndex' "always" \
+                        '/runSmwRebuildElasticIndex.php'
+                    then
+                        smw_elastic_index_rebuilt=1
+                        smw_elastic_failed=
+                    else
+                        smw_elastic_failed=1
+                    fi
+                fi
+                ;;
             *)
+                # The wiki update keeps going. The final line names the skipped
+                # task instead of "Auto-update completed".
                 echo >&2 "######## Unknown SMW maintenance setup task - $task ########"
+                smw_unknown_task="${smw_unknown_task:+$smw_unknown_task }$task"
                 ;;
         esac
     done
@@ -382,7 +410,30 @@ run_autoupdate () {
         run_maintenance_script_if_needed 'maintenance_GoogleLogin_updatePublicSuffixArray' "${GoogleLoginVersion}${wgGLAllowedDomainsMD5}" 'extensions/GoogleLogin/maintenance/updatePublicSuffixArray.php'
     fi
 
-    echo >&2 "Auto-update completed"
+    smw_autoupdate_problem=
+    if [ -n "$smw_unknown_task" ]; then
+        echo >&2 "Auto-update skipped unknown SMW setup task: $smw_unknown_task"
+        smw_autoupdate_problem=1
+    fi
+    if [ -n "$smw_elastic_failed" ]; then
+        echo >&2 "Auto-update failed: Semantic MediaWiki Elasticsearch index was not rebuilt"
+        smw_autoupdate_problem=1
+    fi
+    # populateHashField.php, updateEntityCollation.php and updateEntityCountMap.php
+    # exit with a message string when the schema is not ready. PHP then uses
+    # status 0, so the task is still listed and this run must not look finished.
+    if smw_still=$(php /getMediawikiSettings.php --SWMIncompleteSetupTasks --format=space); then
+        if [ -n "$smw_still" ]; then
+            echo >&2 "Auto-update failed: Semantic MediaWiki setup task still incomplete: $smw_still"
+            smw_autoupdate_problem=1
+        fi
+    else
+        echo >&2 "Auto-update failed: could not re-read Semantic MediaWiki setup tasks"
+        smw_autoupdate_problem=1
+    fi
+    if [ -z "$smw_autoupdate_problem" ]; then
+        echo >&2 "Auto-update completed"
+    fi
 }
 
 run_import () {
