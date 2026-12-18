@@ -171,7 +171,8 @@ extensions:
       commit: 2fa424dd8adfb31a27613715ef523b918675ea42
   - HTMLTags:
       Wikidata ID: Q21676978
-      commit: 3dc5caa3d586756f39abfef49053136267eb68ef
+      branch: master
+      commit: 5a748de5d2dc865ec61eb07ced71d109fb71fb33
   - LabeledSectionTransclusion:
       Wikidata ID: Q51882461
       commit: e7e5c6caf8faed52c8bdec9ee363511666405b20
