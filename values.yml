@@ -476,7 +476,7 @@ extensions:
   - OAuth:
       # Upstream requires firebase/php-jwt ^7.0.2. The MAIN-639 patch widens
       # the constraint to ^6.10.0 || ^7.0.2 so it installs with MediaWiki 1.43.
-      commit: 47c0a6d205b2b7c259efbcb55db059d0f5d033ce
+      commit: 74bca45641acb3afe30f225db4aab92ee0ff0cad
       additional steps:
         - composer update
   - SemanticReports:
