@@ -73,6 +73,8 @@ RUN set x; \
 	&& aptitude install -y \
 # Lua sandbox
 	php-pear \
+	build-essential \
+	pkg-config \
 	liblua5.1-0 \
 	liblua5.1-0-dev \
 	monit \
@@ -89,11 +91,19 @@ RUN set x; \
 	gettext-base \
 #    xvfb \ + 14.9 MB
 #    lilypond \ + 301 MB
-	&& wget -O /tmp/luasandbox.tgz https://pecl.php.net/get/LuaSandbox-4.1.3.tgz \
+	&& wget -O /tmp/luasandbox.tgz https://github.com/wikimedia/php-luasandbox/archive/refs/tags/4.2.1.tar.gz \
 	&& wget -O /tmp/excimer.tgz https://pecl.php.net/get/excimer-1.2.6.tgz \
-	&& pecl -d php_suffix=8.2 install -o /tmp/luasandbox.tgz \
+	&& mkdir -p /tmp/luasandbox \
+	&& tar -xzf /tmp/luasandbox.tgz -C /tmp/luasandbox --strip-components=1 \
+	&& cd /tmp/luasandbox \
+	&& phpize8.2 \
+	&& ./configure --with-php-config=php-config8.2 \
+	&& make -j"$(nproc)" \
+	&& make install \
+	&& cd / \
+	&& rm -rf /tmp/luasandbox \
 	&& pecl -d php_suffix=8.2 install -o /tmp/excimer.tgz \
-	&& aptitude -y remove php-pear php8.2-dev liblua5.1-0-dev \
+	&& aptitude -y remove php-pear php8.2-dev liblua5.1-0-dev build-essential pkg-config \
 	&& apt-get install -y --no-install-recommends gettext-base \
 	&& aptitude clean \
 	&& apt-get clean \
