@@ -153,8 +153,8 @@ extensions:
   - ExternalData:
       Wikidata ID: Q21676576
       branch: master
-      # v3.7
-      commit: 5be63b028177a2a4207d063c54a0b6272f79209a
+      # v3.7.3
+      commit: 73ed9e270006d780eb1f65643e0d7f1541a81ed6
   - FlexDiagrams:
       Wikidata ID: Q125545336
       branch: master
