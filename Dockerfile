@@ -103,7 +103,7 @@ RUN set x; \
 	&& cd / \
 	&& rm -rf /tmp/luasandbox \
 	&& pecl -d php_suffix=8.2 install -o /tmp/excimer.tgz \
-	&& aptitude -y remove php-pear php8.2-dev liblua5.1-0-dev \
+	&& aptitude -y remove php-pear php8.2-dev liblua5.1-0-dev build-essential pkg-config \
 	&& apt-get install -y --no-install-recommends gettext-base \
 	&& aptitude clean \
 	&& apt-get clean \
