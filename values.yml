@@ -624,3 +624,8 @@ patches:
   # constraint so composer can use the 6.x line instead.
   - name: OAuth.php-jwt-6-compat.patch
     path: extensions/OAuth
+  # MAIN-680: LuaSandbox 4.2.1 exposes table.move on Lua 5.1. REL1_43
+  # LuaStandalone does not, so LuaEnvironmentComparisonTest fails.
+  # Upstream T447967 (cd605dc740) is on Scribunto master, not REL1_43.
+  - name: Scribunto-table-move-T447967.patch
+    path: extensions/Scribunto
