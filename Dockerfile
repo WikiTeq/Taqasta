@@ -54,22 +54,22 @@ RUN set x; \
 	&& apt-get satisfy -y --no-install-recommends \
 	'apache2 (>= 2.4.72-1~deb12u1)' \
 	&& apt-get satisfy -y \
-	'php8.2 (>= 8.2.36)' \
-	'php8.2-mysql (>= 8.2.36)' \
-	'php8.2-cli (>= 8.2.36)' \
-	'php8.2-gd (>= 8.2.36)' \
-	'php8.2-mbstring (>= 8.2.36)' \
-	'php8.2-xml (>= 8.2.36)' \
-	'php8.2-mysql (>= 8.2.36)' \
-	'php8.2-intl (>= 8.2.36)' \
-	'php8.2-opcache (>= 8.2.36)' \
+	'php8.2 (>= 8.2.37)' \
+	'php8.2-mysql (>= 8.2.37)' \
+	'php8.2-cli (>= 8.2.37)' \
+	'php8.2-gd (>= 8.2.37)' \
+	'php8.2-mbstring (>= 8.2.37)' \
+	'php8.2-xml (>= 8.2.37)' \
+	'php8.2-mysql (>= 8.2.37)' \
+	'php8.2-intl (>= 8.2.37)' \
+	'php8.2-opcache (>= 8.2.37)' \
 	php8.2-apcu \
 	php8.2-redis \
-	'php8.2-curl (>= 8.2.36)' \
-	'php8.2-tidy (>= 8.2.36)' \
-	'php8.2-zip (>= 8.2.36)' \
+	'php8.2-curl (>= 8.2.37)' \
+	'php8.2-tidy (>= 8.2.37)' \
+	'php8.2-zip (>= 8.2.37)' \
 	php8.2-tideways \
-	'php8.2-dev (>= 8.2.36)' \
+	'php8.2-dev (>= 8.2.37)' \
 	&& aptitude install -y \
 # Lua sandbox
 	php-pear \
