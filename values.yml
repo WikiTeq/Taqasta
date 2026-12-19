@@ -263,7 +263,7 @@ extensions:
       commit: 3bb0cc220f1df00a2ef51146d2f51a6dac2339d9
   - PluggableAuth:
       Wikidata ID: Q21678089
-      commit: 4ef6f74c067f9ff81b78fd64b9780a82ccce97f3
+      commit: 04be6b525d2500d849806476883c630147d44e1d
   - Popups:
       Wikidata ID: Q21678087
       commit: 3567c401b261076c68cb4872ec32a8eac47ff681
