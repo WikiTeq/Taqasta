@@ -99,9 +99,9 @@ extensions:
       Wikidata ID: Q26719043
       commit: f697459d94ac1aa8c9d3e417a9b0e04f92640447
   - Cloudflare:
-      repository: https://github.com/harugon/mediawiki-extensions-cloudflare.git
+      repository: https://github.com/WikiTeq/mediawiki-extensions-cloudflare.git
       branch: master
-      commit: 1ef100a782f17b7336723d853310cc6036b2aa85
+      commit: d2975992a15e46df6651500c3382ae66e622ae7e
   - DataTransfer:
       Wikidata ID: Q21677041
       branch: master
