@@ -60,7 +60,6 @@ RUN set x; \
 	'php8.2-gd (>= 8.2.37)' \
 	'php8.2-mbstring (>= 8.2.37)' \
 	'php8.2-xml (>= 8.2.37)' \
-	'php8.2-mysql (>= 8.2.37)' \
 	'php8.2-intl (>= 8.2.37)' \
 	'php8.2-opcache (>= 8.2.37)' \
 	php8.2-apcu \
