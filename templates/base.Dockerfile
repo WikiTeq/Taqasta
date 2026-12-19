@@ -70,22 +70,22 @@ RUN set x; \
   apt-get satisfy -y --no-install-recommends \
 	'apache2 (>= 2.4.72-1~deb12u1)' \
 	'ffmpeg (>= 7:7.1.6-0+deb13u1)' \
-	'php8.3 (>= 8.3.37)' \
-	'php8.3-mysql (>= 8.3.37)' \
-	'php8.3-cli (>= 8.3.37)' \
-	'php8.3-gd (>= 8.3.37)' \
-	'php8.3-mbstring (>= 8.3.37)' \
-	'php8.3-xml (>= 8.3.37)' \
-	'php8.3-intl (>= 8.3.37)' \
-	'php8.3-opcache (>= 8.3.37)' \
+	'php8.3 (>= 8.3.38)' \
+	'php8.3-mysql (>= 8.3.38)' \
+	'php8.3-cli (>= 8.3.38)' \
+	'php8.3-gd (>= 8.3.38)' \
+	'php8.3-mbstring (>= 8.3.38)' \
+	'php8.3-xml (>= 8.3.38)' \
+	'php8.3-intl (>= 8.3.38)' \
+	'php8.3-opcache (>= 8.3.38)' \
 	php8.3-apcu \
 	php8.3-redis \
-	'php8.3-curl (>= 8.3.37)' \
-	'php8.3-ldap (>= 8.3.37)' \
-	'php8.3-tidy (>= 8.3.37)' \
-	'php8.3-zip (>= 8.3.37)' \
+	'php8.3-curl (>= 8.3.38)' \
+	'php8.3-ldap (>= 8.3.38)' \
+	'php8.3-tidy (>= 8.3.38)' \
+	'php8.3-zip (>= 8.3.38)' \
 	php8.3-xhprof \
-	'php8.3-dev (>= 8.3.37)' && \
+	'php8.3-dev (>= 8.3.38)' && \
 	# LuaSandbox 4.2.1 is not on PECL yet and upstream dropped package.xml,
 	# so build the fixed upstream tag from source.
 	wget -q -O /tmp/luasandbox.tgz https://github.com/wikimedia/php-luasandbox/archive/refs/tags/4.2.1.tar.gz && \
