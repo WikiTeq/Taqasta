@@ -571,7 +571,7 @@ skins:
 # Composer packages (extensions) to install
 packages:
   - name: mediawiki/semantic-media-wiki
-    version: 7.4.1
+    version: 7.5.1
   - name: mediawiki/chameleon-skin
     version: 5.0.0
   - name: mediawiki/bootstrap-components
