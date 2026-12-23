@@ -27,6 +27,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check SMW maintenance assumptions
+        run: bash .github/scripts/check-smw-maintenance-assumptions.sh
+
       - name: Validate YAML
         run: bash validate.sh
 
