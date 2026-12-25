@@ -73,8 +73,16 @@ COPY _sources/configs/robots.txt $WWW_ROOT/
 COPY _sources/configs/.htaccess $WWW_ROOT/
 COPY _sources/images/favicon.ico $WWW_ROOT/
 COPY _sources/taqasta/DockerSettings.php $MW_HOME/
+COPY _sources/taqasta/ExternalDataDisabledClasses.php $MW_HOME/
 COPY _sources/taqasta/non-prod-indicator $MW_HOME/resources/wikiteq-non-prod/
 COPY _sources/taqasta/getMediawikiSettings.php /
+
+# Fail the build if a new ExternalData connector or parser is missing from the default denylist.
+# Bind-mount the checker: it is only needed for this RUN, not in the published image.
+RUN --mount=type=bind,source=_sources/taqasta/checkExternalDataDisabledClasses.php,target=/checkExternalDataDisabledClasses.php \
+	php /checkExternalDataDisabledClasses.php \
+	$MW_HOME/extensions/ExternalData \
+	$MW_HOME/ExternalDataDisabledClasses.php
 COPY _sources/configs/mpm_prefork.conf /etc/apache2/mods-available/mpm_prefork.conf.template
 
 RUN set -x; \

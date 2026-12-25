@@ -581,6 +581,13 @@ if ( isEnvTrue( 'MW_SHOW_POWERED_BY_TAQASTA' ) ) {
 	];
 }
 
+######################### ExternalData disabled classes [MAIN-684] ##########################
+# ExternalData already disables EDConnectorExe. This list adds every other
+# concrete connector and parser. A wiki that needs a class sets that key to
+# false in its own LocalSettings.php, for example:
+# $wgExternalDataDisabledClasses['EDConnectorSql'] = false;
+$wgExternalDataDisabledClasses = require "$IP/ExternalDataDisabledClasses.php";
+
 ######################### Custom Settings ##########################
 $taqastaLocalSettingsFilePath = getenv( 'MW_CONFIG_DIR' ) . '/LocalSettings.php';
 $emulateLocalSettingsDoesNotExists = false;
