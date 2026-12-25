@@ -80,12 +80,12 @@ GitHub Actions assigns tags when building images:
 
 | Build type | Tag format | Example |
 |------------|------------|---------|
-| **PR** (testing) | `MW_CORE_VERSION-YYYYMMDD-<PR_NUMBER>` | `1.43.8-20260717-405` |
+| **PR** (testing) | `MW_CORE_VERSION-YYYYMMDDHHMMSS-<PR_NUMBER>` | `1.43.8-20260717-405` |
 | **master** (production) | `latest` | `latest` |
 | **master** (production) | `VERSION` (from [VERSION](../VERSION)) | `1.3.1-pre` |
 | **master** (production) | `MW_MAJOR_VERSION-latest` | `1.43-latest` |
 | **master** (production) | `MW_CORE_VERSION-latest` | `1.43.8-latest` |
-| **master** (production) | `MW_CORE_VERSION-YYYYMMDD-<short-sha>` | `1.43.8-20260717-d562a4b` |
+| **master** (production) | `MW_CORE_VERSION-YYYYMMDDHHMMSS-<short-sha>` | `1.43.8-20260717-d562a4b` |
 
 Use PR tags for testing; use tags from `master` or the applicable LTS maintenance branch for production deployments.
 
