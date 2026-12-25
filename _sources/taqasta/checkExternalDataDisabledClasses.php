@@ -5,10 +5,10 @@
  * Usage:
  *   php checkExternalDataDisabledClasses.php <ExternalDataDir> <DisabledClassesFile>
  *
- * The script reads PHP with token_get_all(), keeps concrete classes whose
- * extends chain reaches EDConnectorBase or EDParserBase, and checks that
- * each of those classes has a non-empty reason in the Taqasta list or in
- * the extension default DisabledClasses.
+ * The script reads AutoloadClasses from extension.json, loads those classes,
+ * and keeps concrete subclasses of EDConnectorBase or EDParserBase via
+ * ReflectionClass. Each of those classes must have a non-empty reason in the
+ * Taqasta list or in the extension default DisabledClasses.
  *
  * @file
  */
@@ -25,13 +25,8 @@ if ( $argc !== 3 ) {
 
 $extensionDir = $argv[1];
 $listFile = $argv[2];
-$includesDir = $extensionDir . '/includes';
 $extensionJson = $extensionDir . '/extension.json';
 
-if ( !is_dir( $includesDir ) ) {
-	fwrite( STDERR, "ExternalData includes directory not found: $includesDir\n" );
-	exit( 1 );
-}
 if ( !is_readable( $listFile ) ) {
 	fwrite( STDERR, "Disabled classes file not found: $listFile\n" );
 	exit( 1 );
@@ -47,50 +42,57 @@ if ( !is_array( $disabled ) ) {
 	exit( 1 );
 }
 
-$classes = [];
-$iterator = new RecursiveIteratorIterator(
-	new RecursiveDirectoryIterator( $includesDir, FilesystemIterator::SKIP_DOTS )
-);
-foreach ( $iterator as $file ) {
-	if ( !$file->isFile() || !str_ends_with( $file->getFilename(), '.php' ) ) {
-		continue;
-	}
-	$path = $file->getPathname();
-	$code = file_get_contents( $path );
-	if ( $code === false ) {
-		fwrite( STDERR, "Cannot read $path\n" );
-		exit( 1 );
-	}
-	foreach ( wikiTeqExternalDataClassesInCode( $code, $path ) as $name => $info ) {
-		if ( isset( $classes[$name] ) ) {
-			fwrite( STDERR, "Class $name is declared more than once.\n" );
-			exit( 1 );
-		}
-		$classes[$name] = $info;
-	}
-}
-
-$concrete = [];
-foreach ( $classes as $name => $info ) {
-	if ( $info['abstract'] ) {
-		continue;
-	}
-	$reached = wikiTeqExternalDataReachesBase( $name, $classes );
-	if ( $reached === null ) {
-		fwrite( STDERR, "Cannot resolve the parent chain of $name in {$info['file']}.\n" );
-		exit( 1 );
-	}
-	if ( $reached ) {
-		$concrete[] = $name;
-	}
-}
-sort( $concrete );
-
 $config = json_decode( file_get_contents( $extensionJson ), true );
 if ( !is_array( $config ) ) {
 	fwrite( STDERR, "Cannot parse $extensionJson\n" );
 	exit( 1 );
 }
+
+$autoloadClasses = $config['AutoloadClasses'] ?? null;
+if ( !is_array( $autoloadClasses ) || $autoloadClasses === [] ) {
+	fwrite( STDERR, "extension.json is missing AutoloadClasses.\n" );
+	exit( 1 );
+}
+
+foreach ( $autoloadClasses as $class => $relativePath ) {
+	if ( !is_string( $class ) || $class === '' || !is_string( $relativePath ) || $relativePath === '' ) {
+		fwrite( STDERR, "AutoloadClasses has an invalid entry.\n" );
+		exit( 1 );
+	}
+	$path = $extensionDir . '/' . $relativePath;
+	if ( !is_readable( $path ) ) {
+		fwrite( STDERR, "AutoloadClasses file not found for $class: $path\n" );
+		exit( 1 );
+	}
+}
+
+spl_autoload_register( static function ( string $class ) use ( $autoloadClasses, $extensionDir ): void {
+	if ( !isset( $autoloadClasses[$class] ) ) {
+		return;
+	}
+	require_once $extensionDir . '/' . $autoloadClasses[$class];
+} );
+
+$concrete = [];
+foreach ( $autoloadClasses as $class => $relativePath ) {
+	if ( !str_starts_with( $class, 'EDConnector' ) && !str_starts_with( $class, 'EDParser' ) ) {
+		continue;
+	}
+	try {
+		$reflection = new ReflectionClass( $class );
+	} catch ( Throwable $e ) {
+		fwrite( STDERR, "Cannot load $class from $relativePath: " . $e->getMessage() . "\n" );
+		exit( 1 );
+	}
+	if ( $reflection->isTrait() || $reflection->isInterface() || $reflection->isAbstract() ) {
+		continue;
+	}
+	if ( $reflection->isSubclassOf( 'EDConnectorBase' ) || $reflection->isSubclassOf( 'EDParserBase' ) ) {
+		$concrete[] = $class;
+	}
+}
+sort( $concrete );
+
 foreach ( [ 'Connectors', 'IntegratedConnectors', 'Parsers' ] as $key ) {
 	if ( !isset( $config['config'][$key]['value'] ) || !is_array( $config['config'][$key]['value'] ) ) {
 		fwrite( STDERR, "extension.json is missing config.$key rules.\n" );
@@ -161,182 +163,3 @@ if ( $missing || $extra || $badReason ) {
 
 fwrite( STDOUT, 'ExternalData disabled classes match ' . count( $concrete ) . " concrete connectors and parsers.\n" );
 exit( 0 );
-
-/**
- * @param string $code
- * @param string $path
- * @return array<string, array{abstract: bool, parent: ?string, file: string}>
- */
-function wikiTeqExternalDataClassesInCode( string $code, string $path ): array {
-	$tokens = token_get_all( $code );
-	$count = count( $tokens );
-	$namespace = '';
-	$classes = [];
-
-	for ( $i = 0; $i < $count; $i++ ) {
-		$token = $tokens[$i];
-		if ( !is_array( $token ) ) {
-			continue;
-		}
-		if ( $token[0] === T_NAMESPACE ) {
-			$i++;
-			$name = wikiTeqExternalDataReadName( $tokens, $i );
-			$namespace = $name ?? '';
-			continue;
-		}
-		if ( $token[0] !== T_CLASS ) {
-			continue;
-		}
-
-		$abstract = false;
-		for ( $j = $i - 1; $j >= 0; $j-- ) {
-			$prev = $tokens[$j];
-			if ( is_array( $prev ) && in_array( $prev[0], [ T_WHITESPACE, T_COMMENT, T_DOC_COMMENT ], true ) ) {
-				continue;
-			}
-			if ( is_array( $prev ) && in_array( $prev[0], [ T_ABSTRACT, T_FINAL, T_READONLY ], true ) ) {
-				if ( $prev[0] === T_ABSTRACT ) {
-					$abstract = true;
-				}
-				continue;
-			}
-			break;
-		}
-
-		$i++;
-		wikiTeqExternalDataSkipIgnored( $tokens, $i );
-		if ( $i < $count && $tokens[$i] === '(' ) {
-			continue;
-		}
-		if ( $i >= $count || !is_array( $tokens[$i] ) || $tokens[$i][0] !== T_STRING ) {
-			// Anonymous class: new class extends ...
-			continue;
-		}
-		$shortName = $tokens[$i][1];
-		$fqcn = $namespace === '' ? $shortName : $namespace . '\\' . $shortName;
-
-		$i++;
-		wikiTeqExternalDataSkipIgnored( $tokens, $i );
-		$parent = null;
-		if ( $i < $count && is_array( $tokens[$i] ) && $tokens[$i][0] === T_EXTENDS ) {
-			$i++;
-			$parent = wikiTeqExternalDataReadName( $tokens, $i );
-			if ( $parent === null ) {
-				fwrite( STDERR, "Cannot read the parent class of $fqcn in $path.\n" );
-				exit( 1 );
-			}
-			$parent = wikiTeqExternalDataResolveName( $parent, $namespace );
-			$i--;
-		} else {
-			$i--;
-		}
-
-		$classes[$fqcn] = [
-			'abstract' => $abstract,
-			'parent' => $parent,
-			'file' => $path,
-		];
-	}
-
-	return $classes;
-}
-
-/**
- * @param array $tokens
- * @param int $i
- */
-function wikiTeqExternalDataSkipIgnored( array $tokens, int &$i ): void {
-	$count = count( $tokens );
-	while ( $i < $count && is_array( $tokens[$i] )
-		&& in_array( $tokens[$i][0], [ T_WHITESPACE, T_COMMENT, T_DOC_COMMENT ], true )
-	) {
-		$i++;
-	}
-}
-
-/**
- * @param array $tokens
- * @param int $i
- * @return string|null
- */
-function wikiTeqExternalDataReadName( array $tokens, int &$i ): ?string {
-	wikiTeqExternalDataSkipIgnored( $tokens, $i );
-	$count = count( $tokens );
-	if ( $i >= $count || !is_array( $tokens[$i] ) ) {
-		return null;
-	}
-
-	$nameTokens = [ T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NS_SEPARATOR ];
-	if ( defined( 'T_NAME_RELATIVE' ) ) {
-		$nameTokens[] = T_NAME_RELATIVE;
-	}
-	if ( !in_array( $tokens[$i][0], $nameTokens, true ) ) {
-		return null;
-	}
-
-	$name = $tokens[$i][1];
-	$i++;
-	while ( $i < $count && is_array( $tokens[$i] ) && $tokens[$i][0] === T_NS_SEPARATOR ) {
-		$name .= $tokens[$i][1];
-		$i++;
-		wikiTeqExternalDataSkipIgnored( $tokens, $i );
-		if ( $i < $count && is_array( $tokens[$i] ) && $tokens[$i][0] === T_STRING ) {
-			$name .= $tokens[$i][1];
-			$i++;
-			continue;
-		}
-		break;
-	}
-
-	return ltrim( $name, '\\' );
-}
-
-/**
- * @param string $name
- * @param string $namespace
- * @return string
- */
-function wikiTeqExternalDataResolveName( string $name, string $namespace ): string {
-	if ( $namespace === '' || str_contains( $name, '\\' ) ) {
-		return $name;
-	}
-	return $namespace . '\\' . $name;
-}
-
-/**
- * @param string $name
- * @param array<string, array{abstract: bool, parent: ?string, file: string}> $classes
- * @return bool|null True if the chain reaches a base class, false if it does not,
- *   null if a parent declared in this extension cannot be resolved.
- */
-function wikiTeqExternalDataReachesBase( string $name, array $classes ): ?bool {
-	$seen = [];
-	while ( $name !== '' ) {
-		if ( isset( $seen[$name] ) ) {
-			return null;
-		}
-		$seen[$name] = true;
-		if ( $name === 'EDConnectorBase' || $name === 'EDParserBase' ) {
-			return true;
-		}
-		if ( !isset( $classes[$name] ) ) {
-			return false;
-		}
-		$parent = $classes[$name]['parent'];
-		if ( $parent === null ) {
-			return false;
-		}
-		if ( !isset( $classes[$parent] ) ) {
-			$parentShort = str_contains( $parent, '\\' )
-				? substr( $parent, strrpos( $parent, '\\' ) + 1 )
-				: $parent;
-			if ( str_starts_with( $parentShort, 'EDConnector' ) || str_starts_with( $parentShort, 'EDParser' ) ) {
-				return null;
-			}
-			// Parent is outside this extension, for example Exception or Job.
-			return false;
-		}
-		$name = $parent;
-	}
-	return false;
-}
