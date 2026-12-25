@@ -13,6 +13,11 @@
  * @file
  */
 
+if ( PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg' ) {
+	echo "This script must be run from the command line\n";
+	exit( 1 );
+}
+
 if ( $argc !== 3 ) {
 	fwrite( STDERR, "Usage: php checkExternalDataDisabledClasses.php <ExternalDataDir> <DisabledClassesFile>\n" );
 	exit( 1 );
