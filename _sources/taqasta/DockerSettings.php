@@ -586,7 +586,7 @@ if ( isEnvTrue( 'MW_SHOW_POWERED_BY_TAQASTA' ) ) {
 # concrete connector and parser. A wiki that needs a class sets that key to
 # false in its own LocalSettings.php, for example:
 # $wgExternalDataDisabledClasses['EDConnectorSql'] = false;
-$wgExternalDataDisabledClasses = require __DIR__ . '/ExternalDataDisabledClasses.php';
+$wgExternalDataDisabledClasses = require "$IP/ExternalDataDisabledClasses.php";
 
 ######################### Custom Settings ##########################
 $taqastaLocalSettingsFilePath = getenv( 'MW_CONFIG_DIR' ) . '/LocalSettings.php';
