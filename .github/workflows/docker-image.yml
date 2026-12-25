@@ -163,7 +163,7 @@ jobs:
           IMAGE_ID=ghcr.io/wikiteq/$IMAGE_NAME
 
           # Date
-          BDATE=$(date +%Y%m%d)
+          BDATE=$(date +%Y%m%d%H%M%S)
 
           # Extract MW version from Dockerfile
           MEDIAWIKI_VERSION=$(sed -nr 's/MW_CORE_VERSION\=([0-9\.]+)/\1/p' Dockerfile | sed "s/ \\\//" | sed "s/\t//")
