@@ -60,6 +60,7 @@ COPY _sources/configs/msmtprc /etc/
 COPY _sources/configs/mediawiki.conf /etc/apache2/sites-enabled/
 COPY _sources/configs/status.conf /etc/apache2/mods-available/
 COPY _sources/configs/scan.conf /etc/clamd.d/scan.conf
+COPY _sources/configs/mariadb-client.cnf /etc/mysql/mariadb.conf.d/99-skip-ssl-verify-server-cert.cnf
 
 # UPDATE code related to PHP_ERROR_REPORTING in run-apache.sh when the paths changed
 COPY _sources/configs/php_cli_*.ini _sources/configs/php_common_*.ini /etc/php/8.3/cli/conf.d/
@@ -72,9 +73,17 @@ COPY _sources/configs/robots.txt $WWW_ROOT/
 COPY _sources/configs/.htaccess $WWW_ROOT/
 COPY _sources/images/favicon.ico $WWW_ROOT/
 COPY _sources/taqasta/DockerSettings.php $MW_HOME/
+COPY _sources/taqasta/ExternalDataDisabledClasses.php $MW_HOME/
 COPY _sources/taqasta/non-prod-indicator $MW_HOME/resources/wikiteq-non-prod/
 COPY _sources/taqasta/getMediawikiSettings.php /
 COPY _sources/taqasta/runSmwRebuildElasticIndex.php /
+
+# Fail the build if a new ExternalData connector or parser is missing from the default denylist.
+# Bind-mount the checker: it is only needed for this RUN, not in the published image.
+RUN --mount=type=bind,source=_sources/taqasta/checkExternalDataDisabledClasses.php,target=/checkExternalDataDisabledClasses.php \
+	php /checkExternalDataDisabledClasses.php \
+	$MW_HOME/extensions/ExternalData \
+	$MW_HOME/ExternalDataDisabledClasses.php
 COPY _sources/configs/mpm_prefork.conf /etc/apache2/mods-available/mpm_prefork.conf.template
 
 RUN set -x; \

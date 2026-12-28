@@ -489,6 +489,7 @@ $tmpProxy = getenv( 'MW_PROXY_SERVERS' );
 if ( $tmpProxy ) {
 	# https://www.mediawiki.org/wiki/Manual:Varnish_caching
 	$wgUseCdn = true;
+	$wgCdnMaxAge = 2678400; # 31 days
 	$wgCdnServers = explode( ',', $tmpProxy );
 	$wgUsePrivateIPs = true;
 	# Use HTTP protocol for internal connections like PURGE request to Varnish
@@ -579,6 +580,13 @@ if ( isEnvTrue( 'MW_SHOW_POWERED_BY_TAQASTA' ) ) {
 		'height' => 31,
 	];
 }
+
+######################### ExternalData disabled classes [MAIN-684] ##########################
+# ExternalData already disables EDConnectorExe. This list adds every other
+# concrete connector and parser. A wiki that needs a class sets that key to
+# false in its own LocalSettings.php, for example:
+# $wgExternalDataDisabledClasses['EDConnectorSql'] = false;
+$wgExternalDataDisabledClasses = require "$IP/ExternalDataDisabledClasses.php";
 
 ######################### Custom Settings ##########################
 $taqastaLocalSettingsFilePath = getenv( 'MW_CONFIG_DIR' ) . '/LocalSettings.php';

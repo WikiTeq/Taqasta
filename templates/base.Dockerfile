@@ -1,5 +1,5 @@
 ENV MW_VERSION=REL1_43 \
-	MW_CORE_VERSION=1.43.11 \
+	MW_CORE_VERSION=1.43.15 \
 	WWW_ROOT=/var/www/mediawiki \
 	MW_HOME=/var/www/mediawiki/w \
 	MW_LOG=/var/log/mediawiki \
@@ -11,6 +11,9 @@ ENV MW_VERSION=REL1_43 \
 	APACHE_LOG_DIR=/var/log/apache2 \
 	GIT_HTTP_USER_AGENT="WikiTeq-Taqasta/1.0 (https://wikiteq.com)"
 
+# ImageMagick policy installer, run in the system setup below
+COPY _sources/scripts/imagemagick-policy.py /tmp/imagemagick-policy.py
+
 # System setup
 RUN set x; \
   rm -rf /var/lib/apt/lists/* && \
@@ -19,7 +22,6 @@ RUN set x; \
   apt-get install -y --no-install-recommends \
     wget \
     lsb-release \
-    software-properties-common \
     apt-transport-https \
     ca-certificates && \
   wget -q -O /etc/apt/trusted.gpg.d/php.gpg https://packages.sury.org/php/apt.gpg && \
@@ -28,7 +30,6 @@ RUN set x; \
   apt-get install -y --no-install-recommends \
 	git \
 	inotify-tools \
-	apache2 \
 	gpg \
 	imagemagick \
 	librsvg2-bin \
@@ -39,7 +40,6 @@ RUN set x; \
 	vim \
 	mc \
 	nano \
-	ffmpeg \
 	curl \
 	iputils-ping \
 	unzip \
@@ -64,28 +64,47 @@ RUN set x; \
 	djvulibre-bin \
 	fonts-hosny-amiri \
 	jq \
+	tzdata-legacy \
   build-essential \
   pkg-config && \
   apt-get satisfy -y --no-install-recommends \
-	'php8.3 (>= 8.3.36)' \
-	'php8.3-mysql (>= 8.3.36)' \
-	'php8.3-cli (>= 8.3.36)' \
-	'php8.3-gd (>= 8.3.36)' \
-	'php8.3-mbstring (>= 8.3.36)' \
-	'php8.3-xml (>= 8.3.36)' \
-	'php8.3-mysql (>= 8.3.36)' \
-	'php8.3-intl (>= 8.3.36)' \
-	'php8.3-opcache (>= 8.3.36)' \
+	'apache2 (>= 2.4.72-1~deb12u1)' \
+	'ffmpeg (>= 7:7.1.6-0+deb13u1)' \
+	'php8.3 (>= 8.3.38)' \
+	'php8.3-mysql (>= 8.3.38)' \
+	'php8.3-cli (>= 8.3.38)' \
+	'php8.3-gd (>= 8.3.38)' \
+	'php8.3-mbstring (>= 8.3.38)' \
+	'php8.3-xml (>= 8.3.38)' \
+	'php8.3-intl (>= 8.3.38)' \
+	'php8.3-opcache (>= 8.3.38)' \
 	php8.3-apcu \
 	php8.3-redis \
-	'php8.3-curl (>= 8.3.36)' \
-	'php8.3-ldap (>= 8.3.36)' \
-	'php8.3-tidy (>= 8.3.36)' \
-	'php8.3-zip (>= 8.3.36)' \
+	'php8.3-curl (>= 8.3.38)' \
+	'php8.3-ldap (>= 8.3.38)' \
+	'php8.3-tidy (>= 8.3.38)' \
+	'php8.3-zip (>= 8.3.38)' \
 	php8.3-xhprof \
-	'php8.3-dev (>= 8.3.36)' && \
-	pecl -d php_suffix=8.3 install luasandbox && \
-	pecl -d php_suffix=8.3 install excimer
+	'php8.3-dev (>= 8.3.38)' && \
+	# LuaSandbox 4.2.1 is not on PECL yet and upstream dropped package.xml,
+	# so build the fixed upstream tag from source.
+	wget -q -O /tmp/luasandbox.tgz https://github.com/wikimedia/php-luasandbox/archive/refs/tags/4.2.1.tar.gz && \
+	mkdir -p /tmp/luasandbox && \
+	tar -xzf /tmp/luasandbox.tgz -C /tmp/luasandbox --strip-components=1 && \
+	cd /tmp/luasandbox && \
+	phpize8.3 && \
+	./configure --with-php-config=php-config8.3 && \
+	make -j"$(nproc)" && \
+	make install && \
+	cd / && \
+	rm -rf /tmp/luasandbox /tmp/luasandbox.tgz && \
+	pecl -d php_suffix=8.3 install excimer && \
+	# Deny the Ghostscript-backed ImageMagick formats (PS/PDF/EPS/XPS
+	# family, aliases included). The installer parses the packaged
+	# policy XML, appends the deny rules, and verifies the effective
+	# policy, so a packaged-policy change fails the build loudly.
+	python3 /tmp/imagemagick-policy.py && \
+	rm /tmp/imagemagick-policy.py
 
 RUN set x; \
 	apt-get -y remove php-pear php8.3-dev liblua5.1-0-dev && \
@@ -117,4 +136,4 @@ RUN set -x; \
 # Composer
 RUN set -x; \
 	curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer && \
-	composer self-update 2.10.1
+	composer self-update 2.11.3

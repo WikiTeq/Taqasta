@@ -1,0 +1,5 @@
+# MariaDB 11 verifies the server certificate by default. MySQL in the
+# cluster uses a self-signed certificate, so the autoupdate check fails
+# with ERROR 2026 and update.php never runs.
+[client]
+skip-ssl-verify-server-cert

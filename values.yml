@@ -28,7 +28,7 @@ extensions:
       commit: fbfd07ef43063e806026d5bd3f95493e2b189378
   - AntiSpoof:
       Wikidata ID: Q21676294
-      commit: 29d219c52f412d84182f979a202405664b9424e6
+      commit: ac603a3fd6e59f4bebbdc0827a8561493230e189
       additional steps:
         - composer update
   - ApprovedRevs:
@@ -48,21 +48,22 @@ extensions:
         - composer update
   - BetaFeatures:
       Wikidata ID: Q21676633
-      commit: e2dc57ca67ca7d4188f3b921d5883ee532754724
+      commit: 65d73cef7ca0ea5d366bf600742794ffd4880b55
   - BreadCrumbs2:
       Wikidata ID: Q21676848
       commit: 28e82570da8d7e9e8a422a9a3f55392cf6166e0f
   - Cargo:
       Wikidata ID: Q21676223
       branch: master
-      # 3.9.4
-      commit: b3cc797aa8a1575f7ce4a7c5b0a1979698d582f5
+      # 3.9.7
+      commit: 179c56364178eb4a9b87b07638ab7030b1cd5369
   - CharInsert:
       Wikidata ID: Q21676306
       commit: ee7b17910ece1ebaf6ad53857926d797b0ff374d
   - CheckUser:
       Wikidata ID: Q21676386
-      commit: 53f7c98d3fd003aef8faf95dd08ee05139079fab
+      # REL1_43 head, includes the MediaWiki 1.43.12 security fixes (T439722, T440123, T440119).
+      commit: 0f90a976619b1cab0496aaf3a9a8372de450874e
   - CirrusSearch:
       Wikidata ID: Q21676498
       commit: 2a27e7505a06d84ca6efb094d86fc41ea2766e1b
@@ -98,9 +99,9 @@ extensions:
       Wikidata ID: Q26719043
       commit: f697459d94ac1aa8c9d3e417a9b0e04f92640447
   - Cloudflare:
-      repository: https://github.com/harugon/mediawiki-extensions-cloudflare.git
+      repository: https://github.com/WikiTeq/mediawiki-extensions-cloudflare.git
       branch: master
-      commit: 1ef100a782f17b7336723d853310cc6036b2aa85
+      commit: d2975992a15e46df6651500c3382ae66e622ae7e
   - DataTransfer:
       Wikidata ID: Q21677041
       branch: master
@@ -142,7 +143,7 @@ extensions:
       Wikidata ID: Q123153544
       repository: https://github.com/StarCitizenWiki/mediawiki-extensions-EmbedVideo.git
       branch: master
-      commit: 86bbf18eece780ecd178af5211f4605a8f13e4f8
+      commit: 34d1e95f22bbc50723968dd0700b6672d75f6106
   - EventLogging:
       Wikidata ID: Q21676443
       commit: 411fc0d6c8538b0064e0d75b5302534c7f28ac50
@@ -152,8 +153,8 @@ extensions:
   - ExternalData:
       Wikidata ID: Q21676576
       branch: master
-      # v3.7
-      commit: 5be63b028177a2a4207d063c54a0b6272f79209a
+      # v3.7.3
+      commit: 73ed9e270006d780eb1f65643e0d7f1541a81ed6
   - FlexDiagrams:
       Wikidata ID: Q125545336
       branch: master
@@ -170,7 +171,8 @@ extensions:
       commit: 2fa424dd8adfb31a27613715ef523b918675ea42
   - HTMLTags:
       Wikidata ID: Q21676978
-      commit: 3dc5caa3d586756f39abfef49053136267eb68ef
+      branch: master
+      commit: 5a748de5d2dc865ec61eb07ced71d109fb71fb33
   - LabeledSectionTransclusion:
       Wikidata ID: Q51882461
       commit: e7e5c6caf8faed52c8bdec9ee363511666405b20
@@ -226,7 +228,8 @@ extensions:
       commit: 77d2936cb635478c667d216fec3dcf8e0880e0c7
   - MobileFrontend:
       Wikidata ID: Q21677641
-      commit: a44f2808aa9e051f6a56215ce1320018db723808
+      # REL1_43, includes the MediaWiki 1.43.12 security fix (T441041).
+      commit: b231970eb20985a3ddfbc80bd31b985f913a52a2
   - MsUpload:
       Wikidata ID: Q21677697
       commit: 039b6aece443d6d030e187c112ab2520a65915b2
@@ -251,15 +254,16 @@ extensions:
         - composer update
   - PageExchange:
       Wikidata ID: Q123116960
-      commit: afda8c1ebe6e870841df47f9abeba5ac590594d7
+      branch: master
+      commit: 96e577900c8120cc7117c0cdc351083560166391
   - PageForms:
       Wikidata ID: Q21678466
       branch: master
-      # 6.0.11
-      commit: 88ad8f1805a11bb1c693ddd9e5311b059593344f
+      # 6.2
+      commit: 3bb0cc220f1df00a2ef51146d2f51a6dac2339d9
   - PluggableAuth:
       Wikidata ID: Q21678089
-      commit: 4ef6f74c067f9ff81b78fd64b9780a82ccce97f3
+      commit: 04be6b525d2500d849806476883c630147d44e1d
   - Popups:
       Wikidata ID: Q21678087
       commit: 3567c401b261076c68cb4872ec32a8eac47ff681
@@ -381,7 +385,7 @@ extensions:
   - Citoid:
       commit: ee1f920556ff245fd4366d8ceed15afb6aa1b0f8
   - EditAccount:
-      commit: e59561c56836a98bc5f5f3068bc81fd67a5d1c41
+      commit: 80b83dcbef425d5090dff2bf19d1943a473954d5
   - GoogleDocTag:
       commit: 50dfe68e36742b9c6ab24b734ab4401cf1d65178
   - GTag:
@@ -471,7 +475,9 @@ extensions:
       branch: REL1_43
       commit: ffec5e3c4fad940320f3abeb7ea9104025f71612
   - OAuth:
-      commit: b36cdf6963cbe8e2304ec3bdc63d476db008591b
+      # Upstream requires firebase/php-jwt ^7.0.2. The MAIN-639 patch widens
+      # the constraint to ^6.10.0 || ^7.0.2 so it installs with MediaWiki 1.43.
+      commit: 74bca45641acb3afe30f225db4aab92ee0ff0cad
       additional steps:
         - composer update
   - SemanticReports:
@@ -565,7 +571,7 @@ skins:
 # Composer packages (extensions) to install
 packages:
   - name: mediawiki/semantic-media-wiki
-    version: 7.3.1
+    version: 7.5.1
   - name: mediawiki/chameleon-skin
     version: 5.0.0
   - name: mediawiki/bootstrap-components
@@ -615,3 +621,13 @@ patches:
   # when the page image was cached from S3 without Access-Control-Allow-Origin.
   - name: MultimediaViewer.no-crossorigin.diff
     path: extensions/MultimediaViewer
+  # MAIN-639: OAuth at 47d9d7dc requires firebase/php-jwt ^7.0.2, which
+  # conflicts with the psr/log 1.1.4 pin of MediaWiki 1.43. Widen the
+  # constraint so composer can use the 6.x line instead.
+  - name: OAuth.php-jwt-6-compat.patch
+    path: extensions/OAuth
+  # MAIN-680: LuaSandbox 4.2.1 exposes table.move on Lua 5.1. REL1_43
+  # LuaStandalone does not, so LuaEnvironmentComparisonTest fails.
+  # Upstream T447967 (cd605dc740) is on Scribunto master, not REL1_43.
+  - name: Scribunto-table-move-T447967.patch
+    path: extensions/Scribunto
