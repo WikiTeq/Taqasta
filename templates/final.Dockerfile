@@ -76,6 +76,7 @@ COPY _sources/taqasta/DockerSettings.php $MW_HOME/
 COPY _sources/taqasta/ExternalDataDisabledClasses.php $MW_HOME/
 COPY _sources/taqasta/non-prod-indicator $MW_HOME/resources/wikiteq-non-prod/
 COPY _sources/taqasta/getMediawikiSettings.php /
+COPY _sources/taqasta/runSmwRebuildElasticIndex.php /
 
 # Fail the build if a new ExternalData connector or parser is missing from the default denylist.
 # Bind-mount the checker: it is only needed for this RUN, not in the published image.
