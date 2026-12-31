@@ -1,0 +1,81 @@
+# Render Blueprint for Taqasta.
+# Provisions the published Taqasta image as a web service plus a private
+# MySQL service, mirroring docker-compose.sample.yml. Persistent disks hold
+# the MediaWiki volume (/mediawiki) and the MySQL data directory, so both
+# survive redeploys. Auto-deploy is off: button deploys must not redeploy
+# every copy on each push to this repository.
+services:
+  - type: web
+    name: taqasta
+    runtime: image
+    image:
+      url: ghcr.io/wikiteq/taqasta:latest
+    plan: standard
+    autoDeployTrigger: "off"
+    healthCheckPath: /
+    disk:
+      name: mediawiki
+      mountPath: /mediawiki
+      sizeGB: 10
+    envVars:
+      # Apache in the image listens on port 80 and does not read PORT.
+      # Render forwards traffic to the port named by PORT, so set it to 80.
+      - key: PORT
+        value: "80"
+      - key: MW_ADMIN_USER
+        sync: false
+      - key: MW_ADMIN_PASS
+        sync: false
+      - key: MW_SITE_NAME
+        value: Taqasta
+      - key: MW_SITE_LANG
+        value: en
+      # Set this to the public URL after the first deploy, for example
+      # https://taqasta.onrender.com or a custom domain.
+      - key: MW_SITE_SERVER
+        sync: false
+      - key: MW_DB_TYPE
+        value: mysql
+      - key: MW_DB_NAME
+        value: mediawiki
+      - key: MW_DB_SERVER
+        fromService:
+          name: taqasta-db
+          type: pserv
+          property: host
+      - key: MW_DB_USER
+        value: root
+      - key: MW_DB_PASS
+        fromService:
+          name: taqasta-db
+          type: pserv
+          envVarKey: MYSQL_ROOT_PASSWORD
+      - key: MW_DB_INSTALLDB_USER
+        value: root
+      - key: MW_DB_INSTALLDB_PASS
+        fromService:
+          name: taqasta-db
+          type: pserv
+          envVarKey: MYSQL_ROOT_PASSWORD
+      - key: APACHE_LOG_TO_STDOUT
+        value: "true"
+
+  - type: pserv
+    name: taqasta-db
+    runtime: image
+    image:
+      url: docker.io/library/mysql:8.0
+    plan: starter
+    autoDeployTrigger: "off"
+    dockerCommand: mysqld --default-authentication-plugin=caching_sha2_password
+    disk:
+      name: mysql
+      mountPath: /var/lib/mysql
+      sizeGB: 10
+    envVars:
+      - key: MYSQL_ROOT_HOST
+        value: "%"
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+      - key: MYSQL_DATABASE
+        value: mediawiki
